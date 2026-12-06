@@ -6,12 +6,9 @@
 
 ## 1. Archive build path
 
-The root command `build-skills` invokes the `build-skills` script in `hr-skills-build`. That script currently runs:
+At the baseline commit, the `build-skills` script first built `hr-skills-ref` and then ran the archive builder. That was the old dependency path, not the current implementation.
 
-1. `bun --filter hr-skills-ref build`
-2. `bun src/server/build/build-skills.ts`
-
-The archive builder imports `ROOT_DIR` from `hr-skills-ref/server`. It then reads the repository's `.distignore`, root `LICENSE` and `SKILL.md`, `docs/product/USER.md`, the complete `skills/` tree, and (for the `.skill` archive only) JSON files from `.claude-plugin/`.
+The current root command `build-skills` invokes the `build-skills` script in `hr-skills-build`, which directly runs `bun src/server/build/build-skills.ts`. The archive builder imports `ROOT_DIR` from the local `packages/hr-skills-build/src/server/shared/root.ts` helper. It then reads the repository's `.distignore`, root `LICENSE` and `SKILL.md`, `docs/product/USER.md`, the complete `skills/` tree, and (for the `.skill` archive only) JSON files from `.claude-plugin/`.
 
 The archive implementation itself performs ZIP encoding, CRC-32, DEFLATE compression, path normalization, and output writing. Its direct build-time needs are therefore much narrower than the full build package.
 
@@ -36,6 +33,7 @@ The current `validate` command is not a small Agent Skills format validator. It 
 - Runs security-oriented content checks.
 
 These checks can be retained, but they should be separated into:
+
 - specification/format validation;
 - repository authoring conventions;
 - optional quality/security review.
@@ -58,7 +56,7 @@ Two isolated router tests were added: one proves router validation succeeds in a
 |---|---|---|
 | Core `validateRouterConsistency()` used to read `.claude-plugin/marketplace.json` | Core router check required a Claude-specific manifest | **Resolved:** core router check compares only the root router and filesystem; marketplace check moved to `validate:integrations` |
 | Core `validate.ts` used to invoke `validateRegistryConsistency()` | Skill validation required generated registry and classifier/search logic | **Resolved:** registry checks moved to `validate:integrations` |
-| Validation warnings load relevance signals and build registry | Core validation executes recommendation-oriented code | Move signal and semantic-quality warnings into optional quality review |
+| Integration validation loads relevance signals and builds the registry | Platform/recommendation checks depend on generated metadata and evaluation signals | **Resolved from core path:** both operations now run only in `validate:integrations`; consider making signal warnings a separately optional quality check later |
 | `build-skills.ts` imported `ROOT_DIR` from `hr-skills-ref/server` | A simple archive build loaded the reference package for path discovery | **Resolved:** archive builder now imports the local `shared/root.ts` helper |
 | `hr-skills-build/server` re-exports planner/runtime/search/service/evaluation | Consumers can pull a very broad server API into one package surface | Reduce exports after consumer/import tracing |
 
