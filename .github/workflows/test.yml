@@ -39,6 +39,9 @@ jobs:
       - name: Install Dependencies
         run: bun ci
 
+      - name: Build distribution archives from a clean checkout
+        run: bun run build-skills
+
       - name: Run tests
         run: bun run test
 
