@@ -1,6 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { SKILLS_DIR } from 'hr-skills-ref/server';
 import type {
 	DocumentationData,
 	DocumentationDomain,
@@ -9,6 +8,7 @@ import type {
 } from '../docs/types.js';
 import { buildRegistry } from '../registry/registry.js';
 import { readSkill } from '../shared/helpers.js';
+import { SKILLS_DIR } from '../shared/root.js';
 import type { SkillCategory } from '../shared/types.js';
 
 const ACRONYMS = new Set(['ai', 'api', 'hr', 'hris', 'kpi', 'lms', 'ma', 'ui', 'ux']);

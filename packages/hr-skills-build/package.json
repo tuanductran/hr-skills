@@ -42,14 +42,15 @@
 	],
 	"scripts": {
 		"build": "tsdown",
-		"build-skills": "bun --filter hr-skills-ref build && bun src/server/build/build-skills.ts",
+		"build-skills": "bun src/server/build/build-skills.ts",
 		"dev": "tsdown --watch",
 		"test": "bun test",
 		"typecheck": "tsc --noEmit",
 		"validate": "bun src/server/validation/validate.ts",
 		"sync": "bun src/server/build/sync.ts",
 		"matrix": "bun src/server/build/generate-skill-matrix.ts",
-		"docs-data": "bun src/server/build/generate-docs-data.ts"
+		"docs-data": "bun src/server/build/generate-docs-data.ts",
+		"validate:integrations": "bun src/server/validation/validate-integrations.ts"
 	},
 	"dependencies": {
 		"hr-skills-ref": "workspace:*",

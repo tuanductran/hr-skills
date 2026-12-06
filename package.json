@@ -69,14 +69,14 @@
 		}
 	},
 	"scripts": {
-		"build": "turbo run build --filter=!hr-skills-monorepo",
+		"build": "turbo run build --filter=hr-skills-build...",
 		"build-skills": "turbo run build-skills --filter=hr-skills-build",
 		"dev": "turbo run dev --filter=!hr-skills-monorepo",
-		"test": "turbo run test --filter=!hr-skills-monorepo",
+		"test": "turbo run test --filter=hr-skills-build...",
 		"test:e2e": "turbo run test:e2e --filter=hr-skills-web",
-		"typecheck": "turbo run typecheck --filter=!hr-skills-monorepo",
+		"typecheck": "turbo run typecheck --filter=hr-skills-build...",
 		"check": "biome check .",
-		"lint": "biome check . --write",
+		"lint": "biome check .",
 		"format": "biome format . --write",
 		"lint:md": "markdownlint . .agents .claude .github && case-police . .agents .claude .github",
 		"lint:md:fix": "markdownlint . .agents .claude .github --fix && case-police . .agents .claude .github --fix",
@@ -104,7 +104,9 @@
 		"preinstall": "bunx only-allow bun",
 		"commitlint": "commitlint --edit",
 		"skill-review": "turbo run skill-review --filter=hr-skills --",
-		"audit:imports": "bun scripts/audit-import-graph.ts"
+		"audit:imports": "bun scripts/audit-import-graph.ts",
+		"validate:integrations": "turbo run validate:integrations --filter=hr-skills-build",
+		"lint:fix": "biome check . --write"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:biome",

@@ -38,7 +38,6 @@
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { SKILLS_DIR } from 'hr-skills-ref/server';
 import {
 	KEY_PROMPTS_REGEX,
 	MIN_CONTENT_LENGTH,
@@ -50,6 +49,7 @@ import {
 } from '../shared/constants.js';
 import { countFiles, discoverSkills } from '../shared/helpers.js';
 import { extractMatch, parseSkillFrontmatter } from '../shared/parser.js';
+import { SKILLS_DIR } from '../shared/root.js';
 
 // ---------------------------------------------------------------------------
 // Configuration

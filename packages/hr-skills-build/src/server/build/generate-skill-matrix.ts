@@ -7,7 +7,6 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { ROOT_DIR, SKILLS_DIR } from 'hr-skills-ref/server';
 import {
 	computeTier,
 	countFiles,
@@ -16,6 +15,7 @@ import {
 	tierIcon,
 	tierLabel,
 } from '../shared/helpers.js';
+import { ROOT_DIR, SKILLS_DIR } from '../shared/root.js';
 import type { SkillRow } from '../shared/types.js';
 
 // ---------------------------------------------------------------------------

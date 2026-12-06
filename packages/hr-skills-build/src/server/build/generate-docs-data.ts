@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import * as p from '@clack/prompts';
-import { ROOT_DIR } from 'hr-skills-ref/server';
 import { buildDocumentationData } from '../docs/loader.js';
+import { ROOT_DIR } from '../shared/root.js';
 
 const DATA_DIRECTORY = join(ROOT_DIR, 'apps', 'web', 'data');
 const DATA_PATH = join(DATA_DIRECTORY, 'skills.json');

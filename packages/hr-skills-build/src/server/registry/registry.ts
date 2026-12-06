@@ -30,7 +30,7 @@ import {
 	reRankRelatedSkills,
 } from '../search/relevance-signals.js';
 import type { Registry, RegistryEntry, RelevanceSignalTable } from '../shared/types.js';
-import { SKILLS_DIR } from 'hr-skills-ref/server';
+import { SKILLS_DIR } from '../shared/root.js';
 
 const HR_PREFIX_REGEX = /^hr-/;
 

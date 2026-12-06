@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { HR_SKILL_PREFIX } from '../shared/constants.js';
 import type { SkillDirectoryOptions } from '../shared/types.js';
-import { SKILLS_DIR } from 'hr-skills-ref/server';
+import { SKILLS_DIR } from '../shared/root.js';
 
 /**
  * Discover all HR skill directory names in `skills/` that satisfy the given options.

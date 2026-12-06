@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT_DIR } from 'hr-skills-ref/server';
 import * as v from 'valibot';
 import { buildRegistry, loadRelevanceSignalTable } from '../registry/registry.js';
 import type { RelevanceSignalTable } from '../search/relevance-signals.js';
+import { ROOT_DIR } from '../shared/root.js';
 import { RegistrySchema } from '../shared/schema.js';
 import type { RegistryEntry, SkillValidationIssue } from '../shared/types.js';
 

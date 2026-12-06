@@ -2,9 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import process from 'node:process';
 import * as p from '@clack/prompts';
-import { ROOT_DIR, SKILLS_DIR, validate as validateRef } from 'hr-skills-ref/server';
+import { validate as validateRef } from 'hr-skills-ref/server';
 import { type CliUsage, cliSpinner, runCli } from '../build/cli-bootstrap.js';
-import { buildRegistry, loadRelevanceSignalTable } from '../registry/registry.js';
 import {
 	HR_SKILL_PREFIX,
 	KEY_PROMPTS_REGEX,
@@ -24,15 +23,12 @@ import {
 	readSkillContent,
 } from '../shared/helpers.js';
 import { extractMatch, parseSkillFrontmatter } from '../shared/parser.js';
+import { ROOT_DIR, SKILLS_DIR } from '../shared/root.js';
 import type { SkillValidationIssue } from '../shared/types.js';
 import { detectDuplicates } from './detect-duplicates.js';
 import { pushIssue } from './issue-helpers.js';
 import { validateSecurityChecks } from './security.js';
 import { validateSemanticConsistency } from './semantic-validation.js';
-import {
-	validateRegistryConsistency,
-	validateRelatedSkillsAgainstSignals,
-} from './validate-registry.js';
 
 /**
  * Validate the core of a skill.
@@ -315,43 +311,23 @@ export function validatePromptStructure(
 }
 
 /**
- * Validate three-way consistency: router (root SKILL.md) ↔ filesystem (skills/) ↔ marketplace.json.
- *
- * All three sources must agree on which skills exist. A mismatch means either a skill
- * was added without syncing, or the router wasn't updated after a rename/deletion.
+ * Validate consistency between the root router and discovered skill directories.
+ * Platform-specific marketplace manifests are checked by the optional
+ * integrations validator and are not required for core skill validation.
  *
  * @param skillNames - Skill directory names discovered on disk.
  * @param errors - Issue list to push findings onto (mutated in place).
- * @returns Resolves once all three sources have been compared; findings are pushed onto `errors`.
  */
 export async function validateRouterConsistency(
 	skillNames: string[],
 	errors: SkillValidationIssue[],
+	rootDir = ROOT_DIR,
 ): Promise<void> {
-	// --- Marketplace.json ---
-	const marketplacePath = join(ROOT_DIR, '.claude-plugin/marketplace.json');
-	let marketplaceNames: string[] = [];
-
-	try {
-		const raw = await readFile(marketplacePath, 'utf8');
-		const json = JSON.parse(raw) as { plugins?: Array<{ name?: string }> };
-		marketplaceNames = (json.plugins ?? []).map((p) => p.name ?? '').filter(Boolean);
-	} catch {
-		pushIssue(
-			errors,
-			'(consistency)',
-			'Could not read .claude-plugin/marketplace.json for consistency check',
-		);
-		return;
-	}
-
-	// --- Root SKILL.md router ---
-	const routerPath = join(ROOT_DIR, 'SKILL.md');
+	const routerPath = join(rootDir, 'SKILL.md');
 	const routerNames: string[] = [];
 
 	try {
 		const routerContent = await readFile(routerPath, 'utf8');
-		// Extract skill slugs from markdown links: [hr-skill-name](skills/hr-skill-name)
 		for (const match of routerContent.matchAll(SKILL_LINK_REGEX)) {
 			if (match[1]) routerNames.push(match[1]);
 		}
@@ -365,32 +341,8 @@ export async function validateRouterConsistency(
 	}
 
 	const fsSet = new Set(skillNames);
-	const marketplaceSet = new Set(marketplaceNames);
 	const routerSet = new Set(routerNames);
 
-	// Filesystem → marketplace
-	for (const name of fsSet) {
-		if (!marketplaceSet.has(name)) {
-			pushIssue(
-				errors,
-				name,
-				`In skills/ directory but missing from marketplace.json — run "bun run sync"`,
-			);
-		}
-	}
-
-	// Marketplace → filesystem
-	for (const name of marketplaceSet) {
-		if (!fsSet.has(name)) {
-			pushIssue(
-				errors,
-				name,
-				`In marketplace.json but missing from skills/ directory`,
-			);
-		}
-	}
-
-	// Filesystem → router
 	for (const name of fsSet) {
 		if (!routerSet.has(name)) {
 			pushIssue(
@@ -401,7 +353,6 @@ export async function validateRouterConsistency(
 		}
 	}
 
-	// Router → filesystem
 	for (const name of routerSet) {
 		if (!fsSet.has(name)) {
 			pushIssue(
@@ -483,8 +434,8 @@ const USAGE: CliUsage = {
  *
  * Skills are validated concurrently with `Promise.all` so that I/O-bound
  * work (reading SKILL.md + subdirectory checks) overlaps across all skills
- * at once. Global consistency checks (router, registry, duplicates, semantic)
- * run in parallel with the per-skill phase via a second `Promise.all`.
+ * at once. Router consistency runs in parallel with per-skill checks;
+ * platform metadata is validated separately.
  */
 async function validate(): Promise<void> {
 	p.intro(USAGE.title);
@@ -505,14 +456,11 @@ async function validate(): Promise<void> {
 
 	const spinner = cliSpinner();
 
-	// Run per-skill validation and global consistency checks concurrently.
+	// Run per-skill validation and router consistency concurrently.
 	spinner.start(`Validating ${skillNames.length} skills...`);
 	const [perSkillResults] = await Promise.all([
-		// Per-skill: all 146 skills validated in parallel
 		Promise.all(skillNames.map((name) => validateSkill(name))),
-		// Global: router + registry run concurrently alongside per-skill work
 		validateRouterConsistency(skillNames, allErrors),
-		validateRegistryConsistency(allErrors),
 	]);
 
 	// Collect per-skill errors. Each one is reported with its message further
@@ -524,16 +472,11 @@ async function validate(): Promise<void> {
 
 	spinner.stop(`${skillNames.length} skills checked — ${allErrors.length} error(s)`);
 
-	// Phase 6.1-B — warn when a high-evidence usage signal isn't reflected
-	// in relatedSkills, and Phase 6.2 — duplicate-content detection and
-	// semantic validation. All three run concurrently since none depends
-	// on another's output.
-	spinner.start('Checking duplicates, signals, and semantic consistency...');
-	const signalTable = await loadRelevanceSignalTable();
+	// Deterministic content-quality checks remain part of core validation.
+	// Registry and usage-signal analysis is available through the optional
+	// integrations validator and is not required for Markdown skill validity.
+	spinner.start('Checking duplicates and semantic consistency...');
 	await Promise.all([
-		buildRegistry(signalTable).then((registry) =>
-			validateRelatedSkillsAgainstSignals(registry, signalTable, allWarnings),
-		),
 		detectDuplicates(skillNames, allWarnings),
 		validateSemanticConsistency(SKILLS_DIR, skillNames, allWarnings),
 	]);
