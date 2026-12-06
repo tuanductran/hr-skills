@@ -79,7 +79,7 @@ Turborepo tasks and their package filters. The remaining commands (`check`, `lin
 `publish.yml`, `release.yml`, `skill-review.yml`, `test.yml`, `typecheck.yml`, and
 `validate.yml` as separate jobs.
 CONTRIBUTING.md's pre-submit checklist covers the local-command equivalents of these
-(`bun run typecheck`, `test`, `validate`, `validate:integrations`, `lint:md`, `knip`); it doesn't enumerate every
+(`bun run typecheck`, `test`, `validate`, `validate:integrations`, `build-skills`, `lint:md`, `knip`); it doesn't enumerate every
 CI workflow filename, since `publish.yml`/`release.yml`/`skill-review.yml` run
 automatically on merge and aren't something a contributor triggers locally.
 
@@ -97,13 +97,13 @@ bun run lint:md                # Markdown lint
 bun run typecheck              # hr-skills-build and dependencies
 bun run build                  # hr-skills-build and dependencies
 bun run test                   # hr-skills-build and dependencies
+bun run build-skills           # generate ZIP and .skill distribution archives
 ```
 
 **[Proposed]** Also run locally, since CI checks them separately:
 
 ```bash
 bun run lint:links    # no broken links in docs/ or skills/
-bun run test           # retained build package and dependencies pass
 bun run knip           # no unused files/dependencies
 ```
 
