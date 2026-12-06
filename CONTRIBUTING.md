@@ -21,17 +21,19 @@ bun install
 
 Run the full check suite from the project root:
 
-Build and typecheck tasks are orchestrated through Turborepo and may run in parallel across workspace packages.
+The root `build`, `test`, and `typecheck` commands are intentionally scoped to `hr-skills-build` and its workspace dependencies; they do not run every application, playground, or package.
 
 ```bash
-bun run validate     # Validate all SKILL.md files
-bun run check        # 0 Biome check errors required
-bun run lint:md       # 0 markdownlint errors required
-bun run lint:links    # No broken links in docs/ or skills/
-bun run typecheck    # 0 TypeScript errors required
-bun run build        # All workspace builds must complete successfully
-bun run test          # All workspace tests must pass
-bun run knip          # No unused files or dependencies introduced
+bun run validate              # Core skill and root-router validation
+bun run validate:integrations  # Marketplace, registry, and relevance-signal checks
+bun run check                  # Biome check; no files are modified
+bun run lint:md                # 0 markdownlint errors required
+bun run lint:links             # No broken links in docs/ or skills/
+bun run typecheck              # Typecheck hr-skills-build and workspace dependencies
+bun run build                  # Build hr-skills-build and workspace dependencies
+bun run build-skills           # Build ZIP and .skill archives
+bun run test                   # Test hr-skills-build and workspace dependencies
+bun run knip                   # No unused files or dependencies introduced
 ```
 
 All checks must pass before opening a pull request.
@@ -95,7 +97,7 @@ Workspace build outputs are cached through Turborepo based on the task configura
 
 Changes there should:
 
-- Keep `bun run lint` at 0 errors
+- Keep `bun run lint` (check-only) at 0 errors; use `bun run lint:fix` only when you intend to apply Biome autofixes
 - Keep `bun run typecheck` at 0 errors
 - Not break `bun run build`
 - Not break `bun run validate`
