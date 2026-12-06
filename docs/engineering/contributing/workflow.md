@@ -103,7 +103,7 @@ bun run test                   # hr-skills-build and dependencies
 
 ```bash
 bun run lint:links    # no broken links in docs/ or skills/
-bun run test           # workspace tests pass
+bun run test           # retained build package and dependencies pass
 bun run knip           # no unused files/dependencies
 ```
 
