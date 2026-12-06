@@ -75,6 +75,7 @@ Before removing any of these couplings, add or update tests to prove:
 ## 5. Current decision
 
 Implementation status:
+
 - Core validation is separated from Claude marketplace and generated-registry checks.
 - A dedicated `validate:integrations` command retains those checks for local use and CI.
 - Archive root resolution no longer imports the reference package; archive building no longer builds that package first.
