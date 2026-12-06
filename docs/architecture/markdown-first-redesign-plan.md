@@ -46,7 +46,7 @@ The baseline contains 1,200 tracked files: 826 under `skills/`, 161 under `packa
 | `docs/engineering/skill-matrix.md` | Generated inventory and maturity report | Generated documentation; decide whether it remains useful after build simplification |
 | `scripts/` | Root maintenance scripts | Keep thin entrypoints only when they orchestrate retained operations |
 
-The archive builder currently imports `ROOT_DIR` from `hr-skills-ref/server`. The build package also depends on `hr-skills-ref`, `valibot`, `yaml`, `tsdown`, and `@clack/prompts`. This is the first concrete dependency seam to test before package consolidation.
+The archive builder now imports `ROOT_DIR` from the local `hr-skills-build/src/server/shared/root.ts` helper and the root `build-skills` command no longer prebuilds `hr-skills-ref`. The build package still depends on `hr-skills-ref` for Agent Skills specification/schema validation, so that workspace dependency remains until the validator is replaced or reduced. Other current dependencies include `valibot`, `yaml`, `tsdown`, and `@clack/prompts`; these should be evaluated against their actual retained consumers before package consolidation.
 
 ### Packages — INITIAL CLASSIFICATION
 
