@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { ROOT_DIR } from 'hr-skills-ref/server';
+import { ROOT_DIR } from './root.js';
 
 /**
  * Node-only filesystem path constants.

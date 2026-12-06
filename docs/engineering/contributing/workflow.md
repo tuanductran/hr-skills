@@ -41,7 +41,8 @@ bun install
 
 | Command | What it does |
 |---|---|
-| `bun run validate` | Validates every `SKILL.md` against the spec in `docs/engineering/format.md` (backed by `packages/hr-skills-build/src/server/validation/validate.ts`) |
+| `bun run validate` | Core validation: Agent Skills format, HR authoring rules, root-router consistency, duplicate detection, semantic warnings, and security checks |
+| `bun run validate:integrations` | Platform integration validation: Claude marketplace, generated registry, and relevance-signal consistency |
 | `bun run sync` | Regenerates `.claude-plugin/marketplace.json` from skill frontmatter |
 | `bun run matrix` | Regenerates `docs/engineering/skill-matrix.md` |
 | `bun run registry` | Regenerates `registry/skills.json` (see `docs/engineering/registry.md`) |
@@ -49,54 +50,60 @@ bun install
 | `bun run discover "<query>"` | Searches the generated registry by text/domain (see `docs/engineering/search.md`) |
 | `bun run recommend <skill-id>` | Related-skill recommendations from the registry (see `docs/engineering/recommendations.md`) |
 | `bun run check` | Biome check, no writes |
-| `bun run lint` | Biome check with auto-fix |
+| `bun run lint` | Biome check only; does not modify files |
+| `bun run lint:fix` | Biome check with autofixes; modifies files |
 | `bun run format` | Biome formatter |
 | `bun run lint:md` | markdownlint + case-police on Markdown |
 | `bun run lint:md:fix` | Same, with auto-fix |
 | `bun run lint:links` | Validates Markdown links in `docs/` and `skills/` |
-| `bun run typecheck` | TypeScript check across workspace packages |
-| `bun run build` | All workspace builds via Turborepo |
-| `bun run test` | Tests across workspace packages |
+| `bun run typecheck` | TypeScript check for `hr-skills-build` and its workspace dependencies |
+| `bun run build` | Build `hr-skills-build` and its workspace dependencies via Turborepo |
+| `bun run build-skills` | Build the distributable ZIP and `.skill` archives |
+| `bun run test` | Tests for `hr-skills-build` and its workspace dependencies |
+| `bun run test:e2e` | Runs the web application's Playwright end-to-end suite |
 | `bun run knip` | Detects unused files/dependencies |
 | `bun run plan "<intent>"` | Generates an execution plan for a user intent (see `docs/engineering/planner.md`) |
 | `bun run execute "<intent>"` | Generates a plan and runs it through the workflow runtime (see `docs/engineering/runtime.md`) |
 | `bun run evaluate` | Runs the evaluation framework (see `docs/engineering/evaluation.md`) |
 | `bun run changeset` / `bun run release` | Versioning/release |
 
-All of the above is **[Existing]**, taken directly from `package.json` scripts. `AGENTS.md`
-itself keeps only a two-command quick start and points to
-[`.agents/skills/turbo/SKILL.md`](../../../.agents/skills/turbo/SKILL.md) for the full reference
-of Turborepo-orchestrated tasks (`build`, `validate`, `sync`, `matrix`, `registry`, `signals`,
-`discover`, `recommend`, `plan`, `execute`, `evaluate`, `test`, `typecheck`,
-`dev`) — every one of those appears in this table too, verified by diff. The remaining rows
-here (`check`, `lint`, `format`, `knip`, `changeset`, `release`) are plain Bun scripts with no
-Turborepo task of their own; `.agents/skills/bun/SKILL.md` covers those.
+The table reflects the current root `package.json` scripts. The root `build`, `test`, and
+`typecheck` commands are deliberately scoped to `hr-skills-build` and its workspace
+dependencies; they do not run every app, playground, or package. The
+[`.agents/skills/turbo/SKILL.md`](../../../.agents/skills/turbo/SKILL.md) reference covers
+Turborepo tasks and their package filters. The remaining commands (`check`, `lint`,
+`lint:fix`, `format`, `knip`, `changeset`, and `release`) are root Bun scripts; see
+[`.agents/skills/bun/SKILL.md`](../../../.agents/skills/bun/SKILL.md) for Bun-specific guidance.
 
 **[Existing]** CI (`.github/workflows/`) runs `knip.yml`, `lint.yml`, `matrix.yml`,
 `publish.yml`, `release.yml`, `skill-review.yml`, `test.yml`, `typecheck.yml`, and
 `validate.yml` as separate jobs.
 CONTRIBUTING.md's pre-submit checklist covers the local-command equivalents of these
-(`bun run typecheck`, `test`, `validate`, `lint:md`, `knip`); it doesn't enumerate every
+(`bun run typecheck`, `test`, `validate`, `validate:integrations`, `build-skills`, `lint:md`, `knip`); it doesn't enumerate every
 CI workflow filename, since `publish.yml`/`release.yml`/`skill-review.yml` run
 automatically on merge and aren't something a contributor triggers locally.
 
 ## Existing behavior — testing and validation
 
-Minimum bar before opening a PR, per CONTRIBUTING.md, cross-checked against AGENTS.md and CI:
+Minimum bar before opening a PR, per CONTRIBUTING.md, cross-checked against AGENTS.md and CI.
+The build, test, and typecheck commands below cover the retained build package and its workspace
+dependencies, not every application or playground:
 
 ```bash
-bun run validate    # 0 errors — SKILL.md spec compliance
-bun run check        # 0 Biome errors
-bun run lint:md       # 0 markdownlint errors
-bun run typecheck    # 0 TypeScript errors
-bun run build        # all workspace builds succeed
+bun run validate              # core skill and router validation
+bun run validate:integrations  # marketplace and registry integration checks
+bun run check                  # Biome check; no writes
+bun run lint:md                # Markdown lint
+bun run typecheck              # hr-skills-build and dependencies
+bun run build                  # hr-skills-build and dependencies
+bun run test                   # hr-skills-build and dependencies
+bun run build-skills           # generate ZIP and .skill distribution archives
 ```
 
 **[Proposed]** Also run locally, since CI checks them separately:
 
 ```bash
 bun run lint:links    # no broken links in docs/ or skills/
-bun run test           # workspace tests pass
 bun run knip           # no unused files/dependencies
 ```
 

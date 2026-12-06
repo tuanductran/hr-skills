@@ -149,25 +149,24 @@ See [`AGENTS.md`](AGENTS.md) for contributor guidance and the [product-scope dec
 
 ## Development
 
-The current repository still uses Bun + Turborepo for its existing maintenance and build implementation. This toolchain is transitional, not the product definition; the retained minimum is being classified in [Issue #287](https://github.com/tuanductran/hr-skills/issues/287).
+The current repository still uses Bun + Turborepo while the implementation is being reduced. The product itself remains Markdown-first; tooling is retained only where it protects authoring, validation, or distribution. See the [redesign plan](docs/architecture/markdown-first-redesign-plan.md) and [retained tooling inventory](docs/architecture/retained-tooling-inventory.md).
 
-Core commands:
+Core authoring and distribution commands:
 
 ```bash
 bun install
-bun run build
+bun run lint:md
 bun run validate
-bun run matrix
+bun run build-skills
 ```
 
-Quality commands:
+`bun run validate` checks the HR skill source and root router. The default `build`, `test`, and `typecheck` commands are scoped to `hr-skills-build` and its workspace dependencies. Platform-generated artifacts are validated separately:
 
 ```bash
-bun run lint
-bun run lint:md
-bun run typecheck
-bun run check
+bun run validate:integrations
 ```
+
+Optional reports and legacy application commands (such as `bun run matrix`, `bun run dev`, and `bun run test:e2e`) remain available while their long-term role is reviewed. `bun run lint` is check-only; use `bun run lint:fix` or `bun run format` when you intend to modify files.
 
 Release commands:
 
@@ -197,8 +196,9 @@ Before opening a pull request, ensure the repository passes validation:
 
 ```bash
 bun install
+bun run lint:md
 bun run validate
-bun run matrix
+bun run build-skills
 ```
 
 Follow the Conventional Commits specification for commit messages.

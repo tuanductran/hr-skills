@@ -39,5 +39,8 @@ jobs:
       - name: Install dependencies
         run: bun ci
 
-      - name: Run skill validation
+      - name: Run core skill validation
         run: bun run validate
+
+      - name: Run platform integration validation
+        run: bun run validate:integrations

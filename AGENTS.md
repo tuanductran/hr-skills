@@ -25,11 +25,15 @@ This file is the canonical, tool-agnostic entry point for both human contributor
 ## Quick start
 
 ```bash
-bun install          # Install all dependencies (run once, or after package changes)
-npx hr-skills --help # Run the published CLI without a global install
-bun run validate      # Validate all skill SKILL.md files
-bun run test          # Run tests across workspace packages
+bun install                    # Install all dependencies (run once, or after package changes)
+bun run lint:md                # Check Markdown authoring quality
+bun run validate               # Validate core HR skill content and the root router
+bun run validate:integrations  # Validate optional marketplace and registry artifacts
+bun run build-skills           # Build the ZIP and .skill distribution archives
+bun run test                   # Test hr-skills-build and its workspace dependencies
 ```
+
+The default `validate` command does not require Claude marketplace metadata or the generated skill registry. Run `validate:integrations` when checking those optional distribution/platform artifacts.
 
 Every other command — the full list, plus what each one does and when to use it — is documented once, in [`.agents/skills/turbo/SKILL.md`](.agents/skills/turbo/SKILL.md) and [`.agents/skills/bun/SKILL.md`](.agents/skills/bun/SKILL.md), not repeated here.
 

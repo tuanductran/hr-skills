@@ -1,6 +1,5 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { SKILLS_DIR } from 'hr-skills-ref/server';
 import {
 	HR_SKILL_PREFIX,
 	KEY_PROMPTS_REGEX,
@@ -19,6 +18,7 @@ import type {
 	SkillValidationIssue,
 	Tier,
 } from '../shared/types.js';
+import { SKILLS_DIR } from './root.js';
 
 /**
  * Discover all HR skill directory names in `skills/`, sorted lexicographically.

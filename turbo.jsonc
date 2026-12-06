@@ -30,6 +30,9 @@
 		"validate": {
 			"dependsOn": ["^build"]
 		},
+		"validate:integrations": {
+			"dependsOn": ["^build"]
+		},
 		"sync": {
 			"cache": false,
 			"dependsOn": ["^build"]

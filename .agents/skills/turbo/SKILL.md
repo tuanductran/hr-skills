@@ -3,24 +3,24 @@ name: turbo
 description: "Repository guidance for using Turborepo to orchestrate workspace tasks, builds, validation, testing, and development workflows within the hr-skills monorepo."
 metadata:
   author: Tuan Duc Tran
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Turborepo
 
 This skill explains how Turborepo is used throughout the **hr-skills** monorepo. It covers workspace orchestration, task execution, caching, package filtering, and development workflows.
 
-Turborepo coordinates tasks across every workspace package while Bun provides the runtime and package management.
+Turborepo can coordinate tasks across configured workspaces while Bun provides the runtime and package management. The root build, test, and typecheck aliases deliberately select only the retained build package and its workspace dependencies.
 
 ## Supported tasks
 
 - Explain how Turborepo is used within this repository
 - Run workspace tasks from the repository root
-- Build workspace packages
-- Validate HR skills and repository metadata
+- Build the retained hr-skills-build package and its workspace dependencies
+- Validate core HR skills and root-router consistency; run platform integration validation separately
 - Synchronize generated repository artifacts
 - Generate the skill maturity matrix
-- Run tests and TypeScript type checking
+- Run tests and TypeScript type checking for the retained build package and its dependencies
 - Execute filtered workspace tasks
 - Recommend efficient development workflows
 - Explain Turborepo caching behavior
@@ -37,6 +37,7 @@ Current pipeline tasks include:
 - test
 - typecheck
 - validate
+- validate:integrations
 - sync
 - matrix
 
@@ -55,7 +56,7 @@ Turborepo automatically coordinates task execution, dependency ordering, and cac
 
 ## Common commands
 
-Run all workspace builds.
+Build the retained build package and its workspace dependencies.
 
 ```bash
 bun run build
@@ -67,10 +68,16 @@ Run development tasks.
 bun run dev
 ```
 
-Run repository validation.
+Run core skill and root-router validation.
 
 ```bash
 bun run validate
+```
+
+Run platform integration validation (marketplace, registry, and relevance signals).
+
+```bash
+bun run validate:integrations
 ```
 
 Synchronize repository metadata.
@@ -127,13 +134,13 @@ Run the evaluation framework against `eval/datasets`.
 bun run evaluate
 ```
 
-Run every test suite.
+Test the retained build package and its workspace dependencies.
 
 ```bash
 bun run test
 ```
 
-Run TypeScript type checking.
+Typecheck `hr-skills-build` and its workspace dependencies.
 
 ```bash
 bun run typecheck
@@ -151,10 +158,16 @@ Run a task for a single package.
 turbo run build --filter=hr-skills-ref
 ```
 
-Run validation for the build package only.
+Run core validation for the build package only.
 
 ```bash
 turbo run validate --filter=hr-skills-build
+```
+
+Run platform integration validation for the build package only.
+
+```bash
+turbo run validate:integrations --filter=hr-skills-build
 ```
 
 ## Key prompts
@@ -168,10 +181,10 @@ turbo run validate --filter=hr-skills-build
 
 ### Development
 
-- "Run every workspace build."
+- "Build the retained build package and its workspace dependencies."
 - "Run validation for the repository."
 - "Synchronize generated repository artifacts."
-- "Run tests across every workspace package."
+- "Run tests for the retained build package and its workspace dependencies."
 
 ### Filtering
 
@@ -193,11 +206,12 @@ Current repository tasks include:
 
 | Task | Purpose |
 |------|---------|
-| `build` | Build workspace packages |
+| `build` | Build packages selected by the active task filter |
 | `dev` | Run development tasks |
-| `test` | Execute package test suites |
-| `typecheck` | Run TypeScript type checking |
-| `validate` | Validate HR skills and repository metadata |
+| `test` | Run tests for packages selected by the active task filter |
+| `typecheck` | Typecheck packages selected by the active task filter |
+| `validate` | Validate core skill content and root-router consistency |
+| `validate:integrations` | Validate marketplace, generated registry, and relevance-signal integrations |
 | `sync` | Synchronize generated repository artifacts |
 | `matrix` | Generate `docs/engineering/skill-matrix.md` skill maturity snapshot |
 | `registry` | Generate the machine-readable skill registry (`registry/skills.json`) |
@@ -210,7 +224,7 @@ Current repository tasks include:
 
 ## Examples
 
-Build every workspace package.
+Build the retained build package and its workspace dependencies.
 
 ```bash
 bun run build
@@ -248,16 +262,19 @@ turbo run validate --filter=hr-skills-build
 
 ## CI recommendations
 
-A typical validation workflow is:
+A typical validation workflow for the retained build core is:
 
 ```bash
 bun install --frozen-lockfile
-bun run typecheck
 bun run validate
-bun run matrix
+bun run validate:integrations
+bun run typecheck
 bun run test
 bun run build
+bun run build-skills
 ```
+
+The root `build`, `test`, and `typecheck` scripts are scoped to `hr-skills-build` and its workspace dependencies; they do not imply that every app, playground, or package is checked.
 
 Use Turborepo caching to avoid rebuilding unchanged packages.
 

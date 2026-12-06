@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'bun:test';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { SkillValidationIssue } from '../../src/client/shared/types.js';
 import { first, makeKeyPromptsContent } from '../../src/server/shared/helpers.js';
 import {
@@ -9,6 +12,7 @@ import {
 	validateLineCount,
 	validatePromptStructure,
 	validateRequiredSections,
+	validateRouterConsistency,
 	validateSubdirectoryContents,
 	validateSupportedTasks,
 	validateTips,
@@ -362,5 +366,53 @@ describe('validateSubdirectoryContents()', () => {
 		);
 
 		expect(errors).toHaveLength(0);
+	});
+});
+
+describe('validateRouterConsistency()', () => {
+	it('validates the root router without requiring a platform marketplace manifest', async () => {
+		const rootDir = await mkdtemp(join(tmpdir(), 'hr-skills-router-'));
+
+		try {
+			await writeFile(
+				join(rootDir, 'SKILL.md'),
+				'# HR Skills\n\n[hr-test](skills/hr-test)\n',
+				'utf8',
+			);
+			const errors = createErrors();
+
+			await validateRouterConsistency(['hr-test'], errors, rootDir);
+
+			expect(errors).toEqual([]);
+		} finally {
+			await rm(rootDir, { recursive: true, force: true });
+		}
+	});
+
+	it('reports both missing and dangling router entries', async () => {
+		const rootDir = await mkdtemp(join(tmpdir(), 'hr-skills-router-'));
+
+		try {
+			await writeFile(
+				join(rootDir, 'SKILL.md'),
+				'# HR Skills\n\n[hr-dangling](skills/hr-dangling)\n',
+				'utf8',
+			);
+			const errors = createErrors();
+
+			await validateRouterConsistency(['hr-missing'], errors, rootDir);
+
+			expect(errors).toHaveLength(2);
+			expect(
+				errors.some((error) =>
+					error.message.includes('missing from root SKILL.md'),
+				),
+			).toBe(true);
+			expect(
+				errors.some((error) => error.message.includes('dead link in router')),
+			).toBe(true);
+		} finally {
+			await rm(rootDir, { recursive: true, force: true });
+		}
 	});
 });
