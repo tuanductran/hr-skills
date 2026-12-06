@@ -60,6 +60,7 @@ bun install
 | `bun run build` | Build `hr-skills-build` and its workspace dependencies via Turborepo |
 | `bun run build-skills` | Build the distributable ZIP and `.skill` archives |
 | `bun run test` | Tests for `hr-skills-build` and its workspace dependencies |
+| `bun run test:e2e` | Runs the web application's Playwright end-to-end suite |
 | `bun run knip` | Detects unused files/dependencies |
 | `bun run plan "<intent>"` | Generates an execution plan for a user intent (see `docs/engineering/planner.md`) |
 | `bun run execute "<intent>"` | Generates a plan and runs it through the workflow runtime (see `docs/engineering/runtime.md`) |
@@ -78,7 +79,7 @@ Turborepo tasks and their package filters. The remaining commands (`check`, `lin
 `publish.yml`, `release.yml`, `skill-review.yml`, `test.yml`, `typecheck.yml`, and
 `validate.yml` as separate jobs.
 CONTRIBUTING.md's pre-submit checklist covers the local-command equivalents of these
-(`bun run typecheck`, `test`, `validate`, `lint:md`, `knip`); it doesn't enumerate every
+(`bun run typecheck`, `test`, `validate`, `validate:integrations`, `lint:md`, `knip`); it doesn't enumerate every
 CI workflow filename, since `publish.yml`/`release.yml`/`skill-review.yml` run
 automatically on merge and aren't something a contributor triggers locally.
 
