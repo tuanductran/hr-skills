@@ -3,14 +3,14 @@ name: turbo
 description: "Repository guidance for using Turborepo to orchestrate workspace tasks, builds, validation, testing, and development workflows within the hr-skills monorepo."
 metadata:
   author: Tuan Duc Tran
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Turborepo
 
 This skill explains how Turborepo is used throughout the **hr-skills** monorepo. It covers workspace orchestration, task execution, caching, package filtering, and development workflows.
 
-Turborepo coordinates tasks across every workspace package while Bun provides the runtime and package management.
+Turborepo can coordinate tasks across configured workspaces while Bun provides the runtime and package management. The root build, test, and typecheck aliases deliberately select only the retained build package and its workspace dependencies.
 
 ## Supported tasks
 
@@ -56,7 +56,7 @@ Turborepo automatically coordinates task execution, dependency ordering, and cac
 
 ## Common commands
 
-Run all workspace builds.
+Build the retained build package and its workspace dependencies.
 
 ```bash
 bun run build
@@ -206,10 +206,10 @@ Current repository tasks include:
 
 | Task | Purpose |
 |------|---------|
-| `build` | Build workspace packages |
+| `build` | Build packages selected by the active task filter |
 | `dev` | Run development tasks |
-| `test` | Execute package test suites |
-| `typecheck` | Run TypeScript type checking |
+| `test` | Run tests for packages selected by the active task filter |
+| `typecheck` | Typecheck packages selected by the active task filter |
 | `validate` | Validate core skill content and root-router consistency |
 | `validate:integrations` | Validate marketplace, generated registry, and relevance-signal integrations |
 | `sync` | Synchronize generated repository artifacts |
