@@ -20,7 +20,7 @@ Turborepo coordinates tasks across every workspace package while Bun provides th
 - Validate core HR skills and root-router consistency; run platform integration validation separately
 - Synchronize generated repository artifacts
 - Generate the skill maturity matrix
-- Run tests and TypeScript type checking
+- Run tests and TypeScript type checking for the retained build package and its dependencies
 - Execute filtered workspace tasks
 - Recommend efficient development workflows
 - Explain Turborepo caching behavior
@@ -37,6 +37,7 @@ Current pipeline tasks include:
 - test
 - typecheck
 - validate
+- validate:integrations
 - sync
 - matrix
 
@@ -157,10 +158,16 @@ Run a task for a single package.
 turbo run build --filter=hr-skills-ref
 ```
 
-Run validation for the build package only.
+Run core validation for the build package only.
 
 ```bash
 turbo run validate --filter=hr-skills-build
+```
+
+Run platform integration validation for the build package only.
+
+```bash
+turbo run validate:integrations --filter=hr-skills-build
 ```
 
 ## Key prompts
@@ -177,7 +184,7 @@ turbo run validate --filter=hr-skills-build
 - "Build the retained build package and its workspace dependencies."
 - "Run validation for the repository."
 - "Synchronize generated repository artifacts."
-- "Run tests across every workspace package."
+- "Run tests for the retained build package and its workspace dependencies."
 
 ### Filtering
 
