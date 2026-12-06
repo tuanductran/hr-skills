@@ -243,3 +243,16 @@ Primary source files inspected:
 - Workflow evidence: `.github/workflows/{test,typecheck,validate,lint,knip,skill-review,matrix,release,publish}.yml`.
 
 This graph should be treated as the review baseline for implementation, not as evidence that any deferred package or feature has already been removed.
+
+## 10. Current redesign delta (PR #299 and follow-up PR #300)
+
+The graph above is a baseline audit of commit `8b379bdc8c1c896651b9bf2e67b69a14f307fb65`. The following changes are now present on the redesign branch; they supersede the corresponding baseline observations without changing the historical record above.
+
+- **Archive root resolution:** `packages/hr-skills-build/src/server/build/build-skills.ts` now imports `ROOT_DIR` from the local `../shared/root.js` helper. The archive builder no longer imports the reference package merely to locate the repository root.
+- **Remaining reference-package consumer:** `packages/hr-skills-build/src/server/validation/validate.ts` still imports `validate` from `hr-skills-ref/server` for Agent Skills schema/frontmatter validation. The workspace dependency is therefore still justified; removing it requires replacing or relocating that validator and proving compatibility.
+- **Validation boundary:** `bun run validate` now handles core skill validation, root-router/filesystem consistency, duplicate detection, semantic warnings, and security checks. Marketplace and registry consistency checks are invoked separately through `bun run validate:integrations`.
+- **Root command scope:** default `build`, `test`, and `typecheck` tasks are scoped to `hr-skills-build` and its workspace dependencies. The core test workflow no longer builds the playground.
+- **Clean-checkout archive proof:** follow-up [PR #300](https://github.com/tuanductran/hr-skills/pull/300) runs `bun run build-skills` immediately after `bun ci` and before package tests. This ordering verifies that the archive command does not rely on a previously generated workspace `dist/` directory. The step has passed on Ubuntu; Windows verification is pending in the current run.
+- **Executable import inventory:** `scripts/audit-import-graph.ts` now provides a deterministic, read-only static import and workspace dependency report. It explicitly documents the limitations of static analysis; a reported edge is evidence of a reference, not a deletion decision.
+
+No package, application, playground, registry artifact, or HR skill source has been removed by these changes. The next implementation work remains consumer-by-consumer narrowing and retirement in separate reviewable changes. In particular, the `hr-skills-build/server` barrel still exposes planner/runtime/search/service/evaluation APIs, and the broad CLI/web/Discord consumers remain present but outside the default build path.
