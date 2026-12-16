@@ -36,6 +36,9 @@ jobs:
           printf '%s\n' "$zip_listing" | grep -Eq '^skills/.+/SKILL\.md$'
           printf '%s\n' "$skill_listing" | grep -Eq '^skills/.+/SKILL\.md$'
 
+      - name: Check Agent Skills contract
+        run: bun run check:agent-skills
+
       - name: Lint
         run: bun run lint
 

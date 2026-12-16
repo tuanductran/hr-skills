@@ -47,4 +47,4 @@ jobs:
       # script, so `bun run test` never builds them — this step is what makes
       # them assert anything in CI.
       - name: Build (playground client-bundle smoke tests)
-        run: bun run build
+        run: bun run build:all

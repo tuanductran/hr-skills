@@ -27,6 +27,9 @@ This file is the canonical, tool-agnostic entry point for both human contributor
 ```bash
 bun install          # Install all dependencies (run once, or after package changes)
 npx hr-skills --help # Run the published CLI without a global install
+bun run build         # Build the distributable ZIP and .skill archives
+bun run build:all     # Build all workspace packages and app/playground smoke tests
+bun run check:agent-skills # Check Agent Skills frontmatter and required body
 bun run validate      # Validate all skill SKILL.md files
 bun run test          # Run tests across workspace packages
 ```
