@@ -70,7 +70,11 @@ export async function syncReleaseVersions(
 	const pkg = JSON.parse(await readFile(pkgPath, 'utf8')) as { version: string };
 	const version = pkg.version;
 	const semverPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
-	if (!semverPattern.test(version)) {
+	const prerelease = semverPattern.exec(version)?.[4];
+	const invalidNumericPrerelease = prerelease
+		?.split('.')
+		.some((identifier) => /^\d+$/.test(identifier) && identifier.length > 1 && identifier.startsWith('0'));
+	if (!semverPattern.test(version) || invalidNumericPrerelease) {
 		throw new Error(`Invalid root package version: ${version}`);
 	}
 
