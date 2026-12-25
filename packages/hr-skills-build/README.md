@@ -70,7 +70,7 @@ Discovers all `skills/hr-*` directories and rebuilds generated references in `.c
 
 ### Release metadata
 
-`bun run sync` only regenerates skill-derived marketplace entries and the root router. It never changes versions. `bun run sync:release` (root command; delegates to the package task `sync-release`) is reserved for the release workflow after `changeset version`; it copies the Changesets-versioned root package version into `plugin.json`, the marketplace top-level version, and every marketplace plugin entry.
+`bun run sync` only regenerates skill-derived marketplace entries and the root router. It never changes versions. `bun run sync:release` (root command) first builds the `hr-skills-ref` workspace dependency, then runs the release metadata sync. It is reserved for the release workflow after `changeset version`; it copies the Changesets-versioned root package version into `plugin.json`, the marketplace top-level version, and every marketplace plugin entry. The explicit build makes this command safe to run from a clean checkout.
 
 A tooling change that affects the contents of `dist/hr-skills.zip` or `dist/hr-skills.skill` is a repository-distribution change and must include a changeset for `hr-skills-monorepo`. Changes to the build tooling that do not affect shipped artifacts use `hr-skills-build`.
 
