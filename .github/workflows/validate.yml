@@ -41,3 +41,16 @@ jobs:
 
       - name: Run skill validation
         run: bun run validate
+
+      - name: Install Claude Code CLI
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Validate Claude marketplace and skills
+        if: runner.os == 'Linux'
+        run: |
+          claude plugin validate . --strict
+          claude plugin validate skills --strict
