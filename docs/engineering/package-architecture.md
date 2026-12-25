@@ -13,7 +13,6 @@ This document defines the public package boundaries for the HR Skills monorepo. 
 | `hr-skills-ref/server` | Server-side skill loading and validation | Filesystem-backed loaders, prompts, validators, and the server-compatible root APIs. |
 | `hr-skills-ref` | Server-compatible backward-compatible root surface | Alias for the server surface. New application code must prefer `/server`. |
 | `hr-skills` | CLI executable and local scripts | Process entrypoints, filesystem writes, argument parsing, and command orchestration. It is never a browser dependency. |
-| `hr-skills-tsdoc` | Documentation generation tooling | Build-time TSDoc extraction. It is not a browser or application-runtime dependency. |
 
 ## Import rules
 
