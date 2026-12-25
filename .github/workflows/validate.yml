@@ -54,7 +54,7 @@ jobs:
               const marketplace = await Bun.file(".claude-plugin/marketplace.json").json();
               const skillDirs = (await Array.fromAsync(new Bun.Glob("skills/hr-*").scan())).sort();
               const marketplaceNames = marketplace.plugins.map((entry) => entry.name).sort();
-              const skillNames = skillDirs.map((dir) => dir.slice("skills/".length)).sort();
+              const skillNames = skillDirs.map((dir) => dir.split(/[\\/]/).at(-1)).filter(Boolean).sort();
               const mismatches = marketplace.plugins.filter((entry) => entry.version !== root.version);
               const missing = skillNames.filter((name) => !marketplaceNames.includes(name));
               const stale = marketplaceNames.filter((name) => !skillNames.includes(name));
