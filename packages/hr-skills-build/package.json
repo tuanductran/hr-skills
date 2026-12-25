@@ -48,8 +48,7 @@
 		"typecheck": "tsc --noEmit",
 		"validate": "bun src/server/validation/validate.ts",
 		"sync": "bun src/server/build/sync.ts",
-		"matrix": "bun src/server/build/generate-skill-matrix.ts",
-		"sync-release": "bun --filter hr-skills-ref build && bun src/server/build/sync-release.ts"
+		"matrix": "bun src/server/build/generate-skill-matrix.ts"
 	},
 	"dependencies": {
 		"hr-skills-ref": "workspace:*",
