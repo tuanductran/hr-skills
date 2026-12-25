@@ -133,7 +133,7 @@ Together, these components provide reusable, version-controlled building blocks 
 ```text
 hr-skills/
 ├── apps/                         # Web documentation and Discord bot
-├── packages/                    # CLI, libraries, build tooling, and API docs
+├── packages/                    # CLI, reference library, and build tooling
 ├── skills/                      # Source HR skills
 ├── docs/                        # Engineering, product, operations, and integration docs
 ├── examples/                    # End-to-end and planner/runtime examples
