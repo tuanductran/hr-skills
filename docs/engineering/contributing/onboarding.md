@@ -10,7 +10,7 @@ where things live and why" before writing any code or content.
 HR Skills **[Existing]** is a Bun + Turborepo monorepo. Three kinds of things live in it:
 
 1. **The product** — `skills/hr-*/`, 146 domain-specific Agent Skill packages.
-2. **The tooling** — `packages/hr-skills/` (publishable CLI), `packages/hr-skills-build/` (validation, matrix/registry generation, planner, runtime, and evaluation), `packages/hr-skills-ref/` (client-safe and Bun/Node library for reading, validating, and generating prompts), and `packages/hr-skills-tsdoc/` (generated API documentation).
+2. **The tooling** — `packages/hr-skills/` (publishable CLI), `packages/hr-skills-build/` (validation, matrix/registry generation, planner, runtime, and evaluation), `packages/hr-skills-ref/` (client-safe and Bun/Node library for reading, validating, and generating prompts).
 3. **The meta layer** — `.agents/skills/`, a set of skills that describe how to maintain the
    repository itself (for example `hr-root-router-maintaining`, `hr-skills-maintaining`,
    `skill-vetter`). These are worth reading before your first PR since they encode conventions
@@ -64,7 +64,7 @@ table and confirmed by inspecting the files on disk.
   or `examples/` directory — same validation rules as a new skill, no router change needed
   since the skill already exists in the routing table.
 - **Fix a factual or formatting error in an existing skill** — smallest, lowest-risk PR type.
-- **Improve tooling** in `packages/hr-skills`, `packages/hr-skills-build`, `packages/hr-skills-ref`, or `packages/hr-skills-tsdoc` — requires TypeScript and Bun familiarity; read the package boundary and client/server guidance in AGENTS.md before editing.
+- **Improve tooling** in `packages/hr-skills`, `packages/hr-skills-build`, `packages/hr-skills-ref`,  — requires TypeScript and Bun familiarity; read the package boundary and client/server guidance in AGENTS.md before editing.
 - **Improve documentation** — see `docs/engineering/contributing/workflow.md` for documentation
   maintenance conventions.
 
