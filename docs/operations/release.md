@@ -39,6 +39,15 @@ It complements, and does not replace:
   only when named by a pending changeset (or when Changesets propagates an
   internal dependency bump).
 
+For a repository-level skill-library or Claude marketplace release, the
+changeset must explicitly include `hr-skills-monorepo`. A changeset that
+names only `hr-skills`, `hr-skills-ref`, or `hr-skills-build` versions
+those packages without changing the root distribution version. After
+Changesets updates package versions, `bun run release` runs ordinary
+`bun run sync` (which preserves versions) followed by
+`bun run sync:release` (which mirrors the root version into
+`plugin.json` and Claude marketplace metadata).
+
 ## Release lifecycle
 
 The lifecycle has five stages. Stages 1–2 happen on every PR; stages 3–5
@@ -150,9 +159,9 @@ Notes specific to this repository:
   repository **major** release, since it can break consumers that parse
   the registry directly.
 - **`updateInternalDependencies: "patch"`** in `.changeset/config.json`
-  means if an internal workspace dependency changes, dependents get at
-  least a patch bump — relevant if `hr-skills-build` or `hr-skills-ref` are
-  No packages are currently excluded through `ignore`.
+  means dependent workspace packages receive at least a patch bump when an
+  internal dependency is versioned. No packages are currently excluded
+  through `ignore`.
 - Changesets determines the final bump as the **highest** bump across all
   pending changesets for a release — one `major` changeset is enough to
   make the whole release major, regardless of how many `patch` changesets
