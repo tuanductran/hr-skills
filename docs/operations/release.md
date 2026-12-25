@@ -29,7 +29,7 @@ It complements, and does not replace:
   git tags and GitHub Releases are the release record.
 - **`packages/hr-skills-build`** and **`packages/hr-skills-ref`** are
   `"version": "0.0.0"`, `"private": true`, and listed in
-  `.changeset/config.json`'s `ignore` array. They are internal tooling
+  Changesets' package selection. They are internal tooling
   consumed via Bun workspaces (`workspace:*`), not independently released.
   If either is published to npm in the future, remove it from `ignore` and
   extend this document's checklist and versioning strategy accordingly —
