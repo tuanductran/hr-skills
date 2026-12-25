@@ -68,7 +68,7 @@ Validating HR Skills...
 
 Discovers all `skills/hr-*` directories and rebuilds generated references in `.claude-plugin/marketplace.json`.
 
-## Source
+### Release metadata\n\n`bun run sync` only regenerates skill-derived marketplace entries and the root router. It never changes versions. `bun run sync:release` is reserved for the release workflow after `changeset version`; it copies the Changesets-versioned root package version into `plugin.json` and each Claude marketplace plugin entry.\n\n## Source
 
 | Folder | Purpose |
 |--------|---------|
