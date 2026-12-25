@@ -40,7 +40,7 @@ import type { DocumentationData } from 'hr-skills-build/client';
 import { buildRegistry, buildDocumentationData } from 'hr-skills-build/server';
 ```
 
-The generated API reference is maintained by `hr-skills-tsdoc`. When public surfaces change, run `bun run api-docs` and verify with `bun run api-docs:check`.
+When public surfaces change, run the package build and scan client artifacts for Node-only imports before committing.
 
 The versioned service contract is documented in
 [`platform-integration.md`](platform-integration.md). It defines the future
