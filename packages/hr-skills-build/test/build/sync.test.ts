@@ -129,7 +129,7 @@ describe('syncReleaseVersions()', () => {
 	});
 
 	it('rejects invalid SemVer versions', async () => {
-		for (const version of ['01.2.3', '1.2.3-', '1.2.3+', '1.2']) {
+		for (const version of ['01.2.3', '1.2.3-', '1.2.3+', '1.2', '1.2.3-alpha.01']) {
 			writeFileSync(packagePath, JSON.stringify({ version }));
 			await expect(
 				syncReleaseVersions(packagePath, pluginPath, marketplacePath),
