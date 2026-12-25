@@ -170,7 +170,7 @@ async function run(): Promise<void> {
 	}
 
 	const manifestPaths = ['package.json'];
-	for (const workspaceRoot of ['apps', 'packages', 'playground']) {
+	for (const workspaceRoot of ['packages']) {
 		const rootPath = path.join(ROOT, workspaceRoot);
 		for (const entry of await readdir(rootPath, { withFileTypes: true })) {
 			if (!entry.isDirectory()) continue;
