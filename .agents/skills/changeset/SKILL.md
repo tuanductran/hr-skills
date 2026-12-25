@@ -78,7 +78,7 @@ Added support for validating duplicate skill names during repository validation.
 
 Do not modify the YAML frontmatter format.
 
-Use the exact package name defined by the repository. The root product/distribution package is `hr-skills-monorepo`; use it for changes to the HR Skills library, skill content, and Claude distribution metadata. Use `hr-skills` for CLI package changes and `hr-skills-ref` for reference-library API changes. `hr-skills-build` is private and ignored by Changesets.
+Use the exact package name defined by the repository. The root product/distribution package is `hr-skills-monorepo`; use it for changes to the HR Skills library, skill content, and Claude distribution metadata. Use `hr-skills` for CLI package changes, `hr-skills-ref` for reference-library API changes, and `hr-skills-build` for changes to the private build package. Private packages are versioned only when explicitly named by a changeset; they are not tagged.
 
 ---
 
