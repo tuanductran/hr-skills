@@ -47,6 +47,13 @@ export async function verifyReleaseMetadata(
 
 	const version = packageJson.version;
 	assert(typeof version === 'string' && version.length > 0, 'Root package.json has no version');
+	if (process.env.GITHUB_REF_TYPE === 'tag') {
+		const tagName = process.env.GITHUB_REF_NAME ?? '';
+		assert(
+			tagName === `v${version}`,
+			`Pushed tag ${tagName} does not match root package version v${version}`,
+		);
+	}
 	assert(
 		pluginJson.version === version,
 		`plugin.json version ${String(pluginJson.version)} does not match root version ${version}`,
