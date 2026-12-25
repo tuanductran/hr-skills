@@ -10,22 +10,20 @@ import type { SkillMeta } from '../shared/types.js';
 import { syncRouter } from './router.js';
 
 /**
- * Sync the marketplace.json file.
+ * Sync the marketplace.json file without changing release versions.
  *
- * @param metas - Parsed metadata for every skill, used to rebuild the `plugins` list.
- * @param filePath - Path to `marketplace.json`. Defaults to `${ROOT_DIR}/.claude-plugin/marketplace.json`.
- * @returns Whether the file's contents changed.
+ * Existing plugin versions are preserved by plugin name. Release versions are
+ * updated only by the explicit release metadata sync command after Changesets
+ * has versioned the root package.
  */
 export async function syncMarketplace(
 	metas: SkillMeta[],
 	filePath?: string,
 ): Promise<boolean> {
 	const path = filePath ?? join(ROOT_DIR, '.claude-plugin/marketplace.json');
-
 	const raw = await readFile(path, 'utf8');
 
 	let parsed: unknown;
-
 	try {
 		parsed = JSON.parse(raw);
 	} catch (error) {
@@ -33,79 +31,95 @@ export async function syncMarketplace(
 	}
 
 	const json = v.parse(MarketplaceJsonSchema, parsed);
+	const existingVersions = new Map(
+		json.plugins.flatMap((plugin) =>
+			plugin.version ? [[plugin.name, plugin.version] as const] : [],
+		),
+	);
 
 	json.plugins = metas.map((meta) => ({
 		name: meta.name,
 		source: './',
 		description: meta.description,
+		...(existingVersions.has(meta.name)
+			? { version: existingVersions.get(meta.name) }
+			: {}),
 		skills: [`./skills/${meta.name}`],
 	}));
 
 	const updated = `${JSON.stringify(json, null, 2)}\n`;
-
-	if (updated === raw) {
-		return false;
-	}
-
+	if (updated === raw) return false;
 	await writeFile(path, updated);
-
 	return true;
 }
 
 /**
- * Keep root `plugin.json` version in sync with root `package.json`.
- *
- * @param packagePath - Path to root `package.json`. Defaults to `${ROOT_DIR}/package.json`.
- * @param pluginPath - Path to root `plugin.json`. Defaults to `${ROOT_DIR}/plugin.json`.
- * @returns Whether `plugin.json` was updated.
+ * Synchronize Claude plugin versions from the Changesets-versioned root
+ * package. This function is intentionally excluded from ordinary `sync`.
  */
-export async function syncPluginVersion(
+export async function syncReleaseVersions(
 	packagePath?: string,
 	pluginPath?: string,
+	marketplacePath?: string,
 ): Promise<boolean> {
 	const pkgPath = packagePath ?? join(ROOT_DIR, 'package.json');
-	const targetPath = pluginPath ?? join(ROOT_DIR, 'plugin.json');
+	const manifestPath = pluginPath ?? join(ROOT_DIR, 'plugin.json');
+	const catalogPath =
+		marketplacePath ?? join(ROOT_DIR, '.claude-plugin/marketplace.json');
 
 	const pkg = JSON.parse(await readFile(pkgPath, 'utf8')) as { version: string };
-	const raw = await readFile(targetPath, 'utf8');
-	const plugin = JSON.parse(raw) as { version?: string; [key: string]: unknown };
-
-	if (plugin.version === pkg.version) {
-		return false;
+	const version = pkg.version;
+	if (!/^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/.test(version)) {
+		throw new Error(`Invalid root package version: ${version}`);
 	}
 
-	plugin.version = pkg.version;
-	await writeFile(targetPath, `${JSON.stringify(plugin, null, '\t')}\n`, 'utf8');
-	return true;
+	let changed = false;
+	const manifestRaw = await readFile(manifestPath, 'utf8');
+	const manifest = JSON.parse(manifestRaw) as {
+		version?: string;
+		[key: string]: unknown;
+	};
+	if (manifest.version !== version) {
+		manifest.version = version;
+		await writeFile(
+			manifestPath,
+			`${JSON.stringify(manifest, null, '\\t')}\n`,
+			'utf8',
+		);
+		changed = true;
+	}
+
+	const catalogRaw = await readFile(catalogPath, 'utf8');
+	const catalog = v.parse(MarketplaceJsonSchema, JSON.parse(catalogRaw));
+	for (const plugin of catalog.plugins) {
+		if (plugin.version !== version) {
+			plugin.version = version;
+			changed = true;
+		}
+	}
+	if (changed) {
+		await writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+	}
+	return changed;
 }
 
 /**
- * Sync the HR skills project: regenerates `marketplace.json`, the root
- * `SKILL.md` routing table, and the root `plugin.json` version.
- *
- * @returns Resolves once all files have been synced.
+ * Sync source-derived marketplace entries and the root SKILL.md router.
+ * Release version metadata is deliberately not changed here.
  */
 export async function sync(): Promise<void> {
 	p.intro('Syncing HR skills project...');
-
 	const skillNames = await getHrSkills();
 	p.log.info(`Discovered ${skillNames.length} HR skills`);
 
 	const metas = await Promise.all(skillNames.map(parseSkillMeta));
 	const marketplaceChanged = await syncMarketplace(metas);
-
 	if (marketplaceChanged) p.log.success('Updated marketplace.json');
 	else p.log.info('marketplace.json already in sync');
 
 	const routerResult = await syncRouter();
-
 	if (routerResult.changed) p.log.success('Updated root SKILL.md router');
 	else p.log.info('Root SKILL.md router already in sync');
-
-	const pluginChanged = await syncPluginVersion();
-
-	if (pluginChanged) p.log.success('Updated plugin.json version');
-	else p.log.info('plugin.json version already in sync');
 
 	p.log.success('Sync complete');
 	p.outro('Done');
