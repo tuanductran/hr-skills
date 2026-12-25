@@ -127,4 +127,13 @@ describe('syncReleaseVersions()', () => {
 		writeFileSync(marketplacePath, JSON.stringify(marketplace));
 		expect(await syncReleaseVersions(packagePath, pluginPath, marketplacePath)).toBe(false);
 	});
+
+	it('rejects invalid SemVer versions', async () => {
+		for (const version of ['01.2.3', '1.2.3-', '1.2.3+', '1.2']) {
+			writeFileSync(packagePath, JSON.stringify({ version }));
+			await expect(
+				syncReleaseVersions(packagePath, pluginPath, marketplacePath),
+			).rejects.toThrow(`Invalid root package version: ${version}`);
+		}
+	});
 });
