@@ -44,28 +44,10 @@ jobs:
 
       - name: Dry-run Changesets release pipeline
         if: runner.os == 'Linux'
-        shell: bash
         run: |
           if find .changeset -maxdepth 1 -type f -name '*.md' ! -name 'README.md' | grep -q .; then
             bun run release
-            bun -e '
-              const root = await Bun.file("package.json").json();
-              const plugin = await Bun.file("plugin.json").json();
-              const marketplace = await Bun.file(".claude-plugin/marketplace.json").json();
-              const { readdir } = await import("node:fs/promises");
-              const skillNames = (await readdir("skills", { withFileTypes: true }))
-                .filter((entry) => entry.isDirectory() && entry.name.startsWith("hr-"))
-                .map((entry) => entry.name)
-                .sort();
-              const marketplaceNames = marketplace.plugins.map((entry) => entry.name).sort();
-              const mismatches = marketplace.plugins.filter((entry) => entry.version !== root.version);
-              const missing = skillNames.filter((name) => !marketplaceNames.includes(name));
-              const stale = marketplaceNames.filter((name) => !skillNames.includes(name));
-              if (plugin.version !== root.version || marketplace.version !== root.version || mismatches.length > 0 || missing.length > 0 || stale.length > 0) {
-                throw new Error(JSON.stringify({ pluginVersion: plugin.version, rootVersion: root.version, marketplaceVersion: marketplace.version, versionMismatchCount: mismatches.length, missingSkills: missing, staleEntries: stale }, null, 2));
-              }
-              console.log(`Verified release metadata and all ${marketplace.plugins.length} marketplace entries at v${root.version}`);
-            '
+            bun run verify:release
           else
             echo "No pending changesets; skipping release dry-run."
           fi
