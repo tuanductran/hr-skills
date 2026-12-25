@@ -7,19 +7,22 @@ This directory is used by [Changesets](https://github.com/changesets/changesets)
 ### Adding a changeset (before merging a PR)
 
 ```bash
-bun changeset
+bun run changeset
 ```
 
-Follow the interactive prompts to select the bump type (major / minor / patch) and describe the change. A `.md` file will be created in this directory — commit it alongside your changes.
+Follow the interactive prompts to select the exact workspace package and bump type (major / minor / patch), then describe the user-visible outcome. Use `hr-skills-monorepo` for the root HR Skills distribution and Claude metadata, `hr-skills` for the CLI, `hr-skills-ref` for its public API, and `hr-skills-build` for private build tooling. Private packages are versioned when explicitly named, but are not tagged. Commit the generated `.md` file with the change.
 
 ### Releasing (maintainer only)
 
-Do **not** run `bun changeset version` locally and push straight to `main`.
+Do **not** run `bun run changeset version` locally and push straight to `main`.
 `.github/workflows/release.yml` already does this for you on every push to
 `main`: it runs `bun run validate`, then `changesets/action@v1`, which opens
 (or updates) a `chore(release): version packages` pull request that
-consumes every pending changeset, bumps `package.json`, and updates
-`CHANGELOG.md`. Running `bun changeset version` manually beforehand
+consumes pending changesets, updates only the package versions selected by
+those changesets, and updates `CHANGELOG.md`. The release script then runs
+ordinary `sync` for source-derived catalog entries and `sync:release` to
+copy the versioned root package into `plugin.json`, marketplace metadata,
+and each marketplace plugin entry. Running `bun run changeset version` manually beforehand
 consumes the changesets yourself, so the workflow has nothing left to put
 in that PR.
 
