@@ -21,6 +21,7 @@ const MarketplacePluginSchema = v.strictObject({
 	name: NonEmptyString,
 	source: v.literal('./'),
 	description: NonEmptyString,
+	version: v.optional(NonEmptyString),
 	skills: v.array(v.pipe(NonEmptyString, v.startsWith('./skills/'))),
 });
 
