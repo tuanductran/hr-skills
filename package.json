@@ -75,7 +75,7 @@
 		"lint:links": "markdown-link-check -c config.json ./docs ./skills",
 		"knip": "knip",
 		"sync": "turbo run sync --filter=hr-skills-build",
-		"sync:release": "bun packages/hr-skills-build/src/server/build/sync-release.ts",
+		"sync:release": "bun --filter hr-skills-ref build && bun packages/hr-skills-build/src/server/build/sync-release.ts",
 		"validate": "turbo run validate --filter=hr-skills-build",
 		"matrix": "turbo run matrix --filter=hr-skills-build",
 		"registry": "turbo run registry --filter=hr-skills",
@@ -94,7 +94,8 @@
 		"preinstall": "bunx only-allow bun",
 		"commitlint": "commitlint --edit",
 		"skill-review": "turbo run skill-review --filter=hr-skills --",
-		"audit:imports": "bun scripts/audit-import-graph.ts"
+		"audit:imports": "bun scripts/audit-import-graph.ts",
+		"verify:release": "bun scripts/verify-release-metadata.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:biome",
