@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join, tmpdir } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { verifyReleaseMetadata } from '../../../../scripts/verify-release-metadata.js';
 
 describe('verifyReleaseMetadata()', () => {
