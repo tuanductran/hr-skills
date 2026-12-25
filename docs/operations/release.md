@@ -31,18 +31,21 @@ It complements, and does not replace:
 - **`hr-skills`** and **`hr-skills-ref`** are public workspace packages
   with independent versions. Changesets can version them independently;
   the current release workflow does not run an npm publish command.
-- **`hr-skills-build`** is private internal tooling. It can be versioned
-  when a changeset explicitly names it, but it is never tagged or published.
+- **`hr-skills-build`** is private internal tooling. It can be versioned as
+  an explicitly selected package or as an eligible dependent in a release
+  plan, but it is never tagged or published.
 - All four packages are eligible for Changesets versioning:
   `.changeset/config.json` sets `privatePackages.version: true`,
   `privatePackages.tag: false`, and `ignore: []`. A package is bumped
-  only when named by a pending changeset (or when Changesets propagates an
-  internal dependency bump).
+  when selected by a changeset or when Changesets includes an eligible
+  dependent package in the same release plan.
 
-For a repository-level skill-library or Claude marketplace release, the
-changeset must explicitly include `hr-skills-monorepo`. A changeset that
-names only `hr-skills`, `hr-skills-ref`, or `hr-skills-build` versions
-those packages without changing the root distribution version. After
+For a repository-level skill-library or Claude marketplace release, include
+`hr-skills-monorepo` explicitly. A changeset for `hr-skills-ref` may also
+cause `hr-skills-build` to be included in the same release plan because the
+build package declares it as a production workspace dependency. A changeset
+that does not include the root package does not change the root distribution
+version. After
 Changesets updates package versions, `bun run release` runs ordinary
 `bun run sync` (which preserves versions) followed by
 `bun run sync:release` (which mirrors the root version into
@@ -79,7 +82,7 @@ safe base for the automated release step.
 `changesets/action@v1`, which:
 
 - Consumes every pending `.changeset/*.md` file
-- Bumps only packages named in changesets, including the private root package when a `hr-skills-monorepo` changeset exists (see
+- Bumps packages named in changesets and any eligible internal dependents in the release plan, including the private root package when a `hr-skills-monorepo` changeset exists (see
   [Versioning strategy](#versioning-strategy))
 - Updates `CHANGELOG.md`
 - Opens (or updates) a `chore(release): version packages` pull request
@@ -158,10 +161,12 @@ Notes specific to this repository:
   breaking shape changes). A `schemaVersion` bump is always at least a
   repository **major** release, since it can break consumers that parse
   the registry directly.
-- **`updateInternalDependencies: "patch"`** in `.changeset/config.json`
-  means dependent workspace packages receive at least a patch bump when an
-  internal dependency is versioned. No packages are currently excluded
-  through `ignore`.
+- **`updateInternalDependencies: "patch"`** controls dependency-range rewrites
+  for packages already included in the release plan. Changesets' dependent
+  planner can also include eligible dependent packages in that plan when their
+  dependency range would no longer accept the new version. The exact release
+  plan is therefore more reliable than reading individual changeset frontmatter
+  alone. No packages are currently excluded through `ignore`.
 - Changesets determines the final bump as the **highest** bump across all
   pending changesets for a release — one `major` changeset is enough to
   make the whole release major, regardless of how many `patch` changesets
@@ -277,7 +282,7 @@ same state:
 | --- | --- | --- |
 | Root `hr-skills-monorepo` version + git tag | Same repository-distribution version | Changesets bumps the root only when a changeset names it; maintainer tags that root version |
 | GitHub Release | Same version, changelog matches `CHANGELOG.md` | Created automatically from the tag by `publish.yml`; body copied from the matching `CHANGELOG.md` section |
-| `dist/hr-skills.zip`, `dist/hr-skills.skill` | Built from the exact tagged commit, attached to the GitHub Release | `bun run build` / `bun run build -- --skill` in `publish.yml`, never built or uploaded by hand |
+| `dist/hr-skills.zip`, `dist/hr-skills.skill` | Built from the exact tagged commit, attached to the GitHub Release | `bun run build-skills` in `publish.yml`, never built or uploaded by hand |
 | `plugin.json` + `.claude-plugin/marketplace.json` | Root distribution version; marketplace has all 146 current skill entries and matching plugin versions | `bun run sync` updates source-derived entries without changing versions; `bun run sync:release` mirrors the Changesets-versioned root package version |
 | `registry/skills.json` | `skillCount` and `skills[]` match `skills/` on disk | `bun run registry`, validated for staleness by `bun run validate` |
 | `docs/engineering/skill-matrix.md` | Same skill count and tier breakdown as the registry | `bun run matrix`, regenerated alongside the registry in `matrix.yml` |
