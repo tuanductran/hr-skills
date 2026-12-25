@@ -27,7 +27,7 @@ It complements, and does not replace:
   source for the repository-level HR Skills distribution. Its version is
   recorded in git tags and GitHub Releases, and mirrored into the root
   Agent Plugins manifest (`plugin.json`), the Claude marketplace's
-  top-level `version`, and all 146 marketplace plugin entries.
+  top-level `version`, and every current marketplace plugin entry.
 - **`hr-skills`** and **`hr-skills-ref`** are public workspace packages
   with independent versions. Changesets can version them independently;
   the current release workflow does not run an npm publish command.
