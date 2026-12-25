@@ -40,6 +40,13 @@ It complements, and does not replace:
   when selected by a changeset or when Changesets includes an eligible
   dependent package in the same release plan.
 
+The root package is private as a workspace package, but its version is still
+the canonical release version for the repository distribution. Changesets
+updates private package versions because `privatePackages.version` is true;
+it does not create git tags for those packages because
+`privatePackages.tag` is false. The maintainer creates the single
+repository-level `vX.Y.Z` tag after the release PR is merged.
+
 For a repository-level skill-library or Claude marketplace release, include
 `hr-skills-monorepo` explicitly. A changeset for `hr-skills-ref` may also
 cause `hr-skills-build` to be included in the same release plan because the
@@ -190,6 +197,10 @@ maintainer's responsibility when reviewing the release PR.
 - [ ] `bun run knip` reports no unused files or dependencies (`knip.yml`)
 - [ ] Every pending `.changeset/*.md` file is consumed and reflected in the
       generated `CHANGELOG.md` diff
+- [ ] `bun run verify:release` passes in PR validation after the Changesets dry-run
+      and again in `publish.yml` on the tagged commit; it checks the root
+      `package.json` version against `plugin.json`, the marketplace version,
+      every marketplace entry, and the actual `skills/hr-*` directory inventory
 - [ ] `bun run validate` passes again in `publish.yml` before the tagged
       commit's artifacts are built (a second, independent check against the
       exact commit being released, not just the release-PR commit)
@@ -283,7 +294,7 @@ same state:
 | Root `hr-skills-monorepo` version + git tag | Same repository-distribution version | Changesets bumps the root only when a changeset names it; maintainer tags that root version |
 | GitHub Release | Same version, changelog matches `CHANGELOG.md` | Created automatically from the tag by `publish.yml`; body copied from the matching `CHANGELOG.md` section |
 | `dist/hr-skills.zip`, `dist/hr-skills.skill` | Built from the exact tagged commit, attached to the GitHub Release | `bun run build-skills` in `publish.yml`, never built or uploaded by hand |
-| `plugin.json` + `.claude-plugin/marketplace.json` | Root distribution version; marketplace has all 146 current skill entries and matching plugin versions | `bun run sync` updates source-derived entries without changing versions; `bun run sync:release` mirrors the Changesets-versioned root package version |
+| `plugin.json` + `.claude-plugin/marketplace.json` | Root distribution version; marketplace has all current skill entries and matching plugin versions | `bun run sync` updates source-derived entries without changing versions; `bun run sync:release` mirrors the Changesets-versioned root package version; `bun run verify:release` checks parity |
 | `registry/skills.json` | `skillCount` and `skills[]` match `skills/` on disk | `bun run registry`, validated for staleness by `bun run validate` |
 | `docs/engineering/skill-matrix.md` | Same skill count and tier breakdown as the registry | `bun run matrix`, regenerated alongside the registry in `matrix.yml` |
 | skills.sh / `npx skills add` | Reads the same `.claude-plugin/marketplace.json` | No separate step — same manifest, so it cannot drift once the manifest is current |
@@ -320,6 +331,14 @@ Before cutting a release, the maintainer needs:
 Releases are append-only by design — semver versions and git tags are
 never reused or force-moved. Rollback means shipping a fix forward, not
 rewriting history, with one exception (bad tag, caught immediately).
+
+The marketplace now stores release versions at the top level and on each
+plugin entry. The current schema and sync tooling understand these optional
+fields. If rolling back only the tooling to a revision whose strict marketplace
+schema predates those fields, also restore the marketplace manifest from the
+same revision (or retain a reader compatible with both shapes). Do not run an
+older sync implementation against a newer version-stamped marketplace file:
+it may reject the manifest before it can regenerate the catalog or router.
 
 ### A bug is discovered in an already-tagged release
 
