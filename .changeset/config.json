@@ -11,5 +11,5 @@
 		"version": true,
 		"tag": false
 	},
-	"ignore": ["hr-skills-build"]
+	"ignore": []
 }
