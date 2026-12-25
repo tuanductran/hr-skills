@@ -69,7 +69,7 @@ export async function syncReleaseVersions(
 
 	const pkg = JSON.parse(await readFile(pkgPath, 'utf8')) as { version: string };
 	const version = pkg.version;
-	if (!/^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/.test(version)) {
+	if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) {
 		throw new Error(`Invalid root package version: ${version}`);
 	}
 
@@ -83,7 +83,7 @@ export async function syncReleaseVersions(
 		manifest.version = version;
 		await writeFile(
 			manifestPath,
-			`${JSON.stringify(manifest, null, '\\t')}\n`,
+			`${JSON.stringify(manifest, null, '\t')}\n`,
 			'utf8',
 		);
 		changed = true;
