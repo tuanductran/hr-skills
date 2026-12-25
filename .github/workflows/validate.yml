@@ -52,11 +52,16 @@ jobs:
               const root = await Bun.file("package.json").json();
               const plugin = await Bun.file("plugin.json").json();
               const marketplace = await Bun.file(".claude-plugin/marketplace.json").json();
+              const skillDirs = (await Array.fromAsync(new Bun.Glob("skills/hr-*").scan())).sort();
+              const marketplaceNames = marketplace.plugins.map((entry) => entry.name).sort();
+              const skillNames = skillDirs.map((dir) => dir.slice("skills/".length)).sort();
               const mismatches = marketplace.plugins.filter((entry) => entry.version !== root.version);
-              if (plugin.version !== root.version || marketplace.version !== root.version || mismatches.length > 0) {
-                throw new Error("Release metadata versions do not match the root package version");
+              const missing = skillNames.filter((name) => !marketplaceNames.includes(name));
+              const stale = marketplaceNames.filter((name) => !skillNames.includes(name));
+              if (plugin.version !== root.version || marketplace.version !== root.version || mismatches.length > 0 || missing.length > 0 || stale.length > 0) {
+                throw new Error(JSON.stringify({ pluginVersion: plugin.version, rootVersion: root.version, marketplaceVersion: marketplace.version, versionMismatchCount: mismatches.length, missingSkills: missing, staleEntries: stale }, null, 2));
               }
-              console.log(`Verified release metadata for ${marketplace.plugins.length} marketplace entries at v${root.version}`);
+              console.log(`Verified release metadata and all ${marketplace.plugins.length} marketplace entries at v${root.version}`);
             '
           else
             echo "No pending changesets; skipping release dry-run."
