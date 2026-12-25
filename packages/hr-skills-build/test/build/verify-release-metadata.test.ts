@@ -9,6 +9,7 @@ describe('verifyReleaseMetadata()', () => {
 	beforeEach(() => {
 		rootDir = join(tmpdir(), `verify-release-metadata-${crypto.randomUUID()}`);
 		mkdirSync(join(rootDir, 'skills/hr-test-one'), { recursive: true });
+		mkdirSync(join(rootDir, '.claude-plugin'), { recursive: true });
 		writeFileSync(join(rootDir, 'package.json'), JSON.stringify({ version: '1.4.0' }));
 		writeFileSync(join(rootDir, 'plugin.json'), JSON.stringify({ version: '1.4.0' }));
 		writeFileSync(
