@@ -38,7 +38,6 @@ listing for the full set), plus one **generated report** you should never hand-e
 | `packages/hr-skills/` | Publishable CLI source | Yes, via PR |
 | `packages/hr-skills-build/` | Validation/build/runtime tooling source | Yes, via PR |
 | `packages/hr-skills-ref/` | Client/server library source | Yes, via PR |
-| `packages/hr-skills-tsdoc/` | TSDoc API generator | Yes, via PR |
 | `.agents/skills/` | Meta-skills for maintaining the repo | Yes, read before contributing |
 
 All of the above is **[Existing]**, cross-checked against AGENTS.md's own project-structure
