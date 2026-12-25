@@ -91,6 +91,10 @@ export async function syncReleaseVersions(
 
 	const catalogRaw = await readFile(catalogPath, 'utf8');
 	const catalog = v.parse(MarketplaceJsonSchema, JSON.parse(catalogRaw));
+	if (catalog.version !== version) {
+		catalog.version = version;
+		changed = true;
+	}
 	for (const plugin of catalog.plugins) {
 		if (plugin.version !== version) {
 			plugin.version = version;
