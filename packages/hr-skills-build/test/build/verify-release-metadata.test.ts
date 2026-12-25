@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, tmpdir } from 'node:path';
-import { verifyReleaseMetadata } from '../../../../scripts/verify-release-metadata.ts';
+import { verifyReleaseMetadata } from '../../../../scripts/verify-release-metadata.js';
 
 describe('verifyReleaseMetadata()', () => {
 	let rootDir: string;
