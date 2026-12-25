@@ -43,7 +43,7 @@ happen only when a maintainer decides to cut a release.
 ### 1. Change + changeset (every contributor, every PR)
 
 ```bash
-bun changeset
+bun run changeset
 ```
 
 Select the bump type (`major` / `minor` / `patch`) and describe the change
@@ -66,7 +66,7 @@ safe base for the automated release step.
 `changesets/action@v1`, which:
 
 - Consumes every pending `.changeset/*.md` file
-- Bumps `package.json` version per semver rules (see
+- Bumps only packages named in changesets, including the private root package when a `hr-skills-monorepo` changeset exists (see
   [Versioning strategy](#versioning-strategy))
 - Updates `CHANGELOG.md`
 - Opens (or updates) a `chore(release): version packages` pull request
@@ -91,7 +91,7 @@ Reviewing the release PR is itself part of validation — see the
 
 ```bash
 # From an up-to-date main, after the release PR is merged
-git tag v$(node -p "require('./package.json').version")
+git tag v$(bun -e "console.log(require('./package.json').version)")
 git push --tags
 ```
 
