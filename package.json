@@ -75,7 +75,7 @@
 		"lint:links": "markdown-link-check -c config.json ./docs ./skills",
 		"knip": "knip",
 		"sync": "turbo run sync --filter=hr-skills-build",
-		"sync:release": "turbo run sync:release --filter=hr-skills-build",
+		"sync:release": "turbo run sync-release --filter=hr-skills-build",
 		"validate": "turbo run validate --filter=hr-skills-build",
 		"matrix": "turbo run matrix --filter=hr-skills-build",
 		"registry": "turbo run registry --filter=hr-skills",
