@@ -30,9 +30,7 @@
 	"workspaces": {
 		"packages": [
 			".",
-			"apps/*",
-			"packages/*",
-			"playground/*"
+			"packages/*"
 		],
 		"catalog": {
 			"@clack/prompts": "^1.7.0",
@@ -73,7 +71,6 @@
 		"build-skills": "turbo run build-skills --filter=hr-skills-build",
 		"dev": "turbo run dev --filter=!hr-skills-monorepo",
 		"test": "turbo run test --filter=!hr-skills-monorepo",
-		"test:e2e": "turbo run test:e2e --filter=hr-skills-web",
 		"typecheck": "turbo run typecheck --filter=!hr-skills-monorepo",
 		"check": "biome check .",
 		"lint": "biome check . --write",
@@ -86,9 +83,6 @@
 		"validate": "turbo run validate --filter=hr-skills-build",
 		"matrix": "turbo run matrix --filter=hr-skills-build",
 		"registry": "turbo run registry --filter=hr-skills",
-		"api-docs": "turbo run api-docs --filter=hr-skills-tsdoc",
-		"api-docs:check": "turbo run api-docs:check --filter=hr-skills-tsdoc",
-		"docs-data": "turbo run docs-data --filter=hr-skills-build",
 		"signals": "turbo run signals --filter=hr-skills",
 		"plan": "turbo run plan --filter=hr-skills --",
 		"discover": "turbo run discover --filter=hr-skills --",

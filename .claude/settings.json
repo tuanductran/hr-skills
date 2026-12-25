@@ -19,8 +19,6 @@
 			"Bash(bun run knip)",
 			"Bash(bun run registry)",
 			"Bash(bun run signals)",
-			"Bash(bun run api-docs)",
-			"Bash(bun run api-docs:check)",
 			"Bash(bun run discover)",
 			"Bash(bun run recommend)",
 			"Bash(bun run plan)",

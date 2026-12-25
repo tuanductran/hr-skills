@@ -4,7 +4,7 @@
 
 ## Project overview
 
-`hr-skills-monorepo` is a Bun + Turborepo monorepo of domain-specific Agent Skills for HR and talent acquisition, distributed for Claude Code and claude.ai. Each skill lives at `skills/hr-*/SKILL.md`. The publishable `hr-skills` package provides the `hr-skills` npm executable; `packages/hr-skills-build` and `packages/hr-skills-ref` provide the TypeScript library surfaces, while `packages/hr-skills-tsdoc` owns multi-package TSDoc API generation. Generated artifacts — `docs/engineering/skill-matrix.md`, `registry/skills.json`, `.claude-plugin/marketplace.json` — are derived from skill frontmatter and must never be hand-edited; regenerate them with the corresponding `bun run` command instead.
+`hr-skills-monorepo` is a Bun + Turborepo monorepo of domain-specific Agent Skills for HR and talent acquisition, distributed for Claude Code and claude.ai. Each skill lives at `skills/hr-*/SKILL.md`. The publishable `hr-skills` package provides the `hr-skills` npm executable; `packages/hr-skills-build` and `packages/hr-skills-ref` provide the TypeScript library surfaces. Generated artifacts — `docs/engineering/skill-matrix.md`, `registry/skills.json`, `.claude-plugin/marketplace.json` — are derived from skill frontmatter and must never be hand-edited; regenerate them with the corresponding `bun run` command instead.
 
 This file is the canonical, tool-agnostic entry point for both human contributors and AI agents. The detailed, day-to-day workflow guidance lives in [`.agents/skills/`](.agents/skills/) and [`.claude/`](.claude/) — see [Where things live](#where-things-live) below.
 
@@ -60,8 +60,6 @@ When you add a new skill directory (for example `skills/hr-new-skill/SKILL.md`),
 | `skills/hr-*/content/` | Optional human-readable companion guidance for each HR skill domain |
 | `skills/hr-*/prompts/` | Optional reusable prompt libraries grouped by HR topic |
 | `skills/hr-*/examples/` | Optional practical end-to-end HR workflows and business scenarios |
-| `apps/web/` | Public Next.js documentation and product surfaces |
-| `playground/` | Experimental Next.js/Vite integration and smoke-test apps |
 | `docs/` | Skill format specification, architecture guidance, generated reports, and archived research |
 | `docs/engineering/skill-matrix.md` | Generated skill maturity snapshot — do not edit manually, run `bun run matrix` |
 | `docs/engineering/evaluation.md` | Evaluation framework architecture, dataset format, and golden fixture workflow |
@@ -73,7 +71,6 @@ When you add a new skill directory (for example `skills/hr-new-skill/SKILL.md`),
 | `packages/hr-skills` | Publishable `hr-skills` executable package for npx/bunx and local CLI workflows |
 | `packages/hr-skills-build` | Build and maintenance tooling — validation, sync, registry/planner/runtime generation, and packaging |
 | `packages/hr-skills-ref` | TypeScript library with explicit `client` and Bun/Node `server` surfaces for reading and validating skill files |
-| `packages/hr-skills-tsdoc` | TSDoc-compatible API generator for all public package surfaces |
 | `docs/engineering/package-architecture.md` | Canonical client/server package boundaries and import rules |
 | `.claude/rules/package-architecture.md` | Path-scoped enforcement guidance for client/server imports |
 
