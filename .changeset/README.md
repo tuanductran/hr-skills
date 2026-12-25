@@ -22,7 +22,7 @@ consumes pending changesets, calculates version bumps for selected packages
 and eligible internal dependents, and updates `CHANGELOG.md`. The release script then runs
 ordinary `sync` for source-derived catalog entries and `sync:release` to
 copy the versioned root package into `plugin.json`, marketplace metadata,
-and each marketplace plugin entry. Running `bun run changeset version` manually beforehand
+and each marketplace plugin entry. CI then runs `bun run verify:release` after the dry-run, and the tag-triggered publish workflow runs the same check against the exact tagged commit before building the archives. Running `bun run changeset version` manually beforehand
 consumes the changesets yourself, so the workflow has nothing left to put
 in that PR.
 
