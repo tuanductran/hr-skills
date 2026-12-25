@@ -42,6 +42,10 @@ jobs:
       - name: Run skill validation
         run: bun run validate
 
+      - name: Dry-run Changesets release pipeline
+        if: runner.os == 'Linux'
+        run: bun run release
+
       - name: Install Claude Code CLI
         if: runner.os == 'Linux'
         shell: bash
