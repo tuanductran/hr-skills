@@ -35,7 +35,7 @@ in that PR.
 # 3. Tag and push from the updated main — this is a maintainer action;
 #    no workflow creates the git tag itself.
 git pull
-git tag v$(node -p "require('./package.json').version")
+git tag "v$(bun -e 'console.log((await Bun.file("package.json").json()).version)')"
 git push --tags
 
 # 4. Pushing the tag triggers .github/workflows/publish.yml, which builds
