@@ -69,7 +69,8 @@ export async function syncReleaseVersions(
 
 	const pkg = JSON.parse(await readFile(pkgPath, 'utf8')) as { version: string };
 	const version = pkg.version;
-	if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) {
+	const semverPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
+	if (!semverPattern.test(version)) {
 		throw new Error(`Invalid root package version: ${version}`);
 	}
 
@@ -91,19 +92,21 @@ export async function syncReleaseVersions(
 
 	const catalogRaw = await readFile(catalogPath, 'utf8');
 	const catalog = v.parse(MarketplaceJsonSchema, JSON.parse(catalogRaw));
+	let catalogChanged = false;
 	if (catalog.version !== version) {
 		catalog.version = version;
-		changed = true;
+		catalogChanged = true;
 	}
 	for (const plugin of catalog.plugins) {
 		if (plugin.version !== version) {
 			plugin.version = version;
-			changed = true;
+			catalogChanged = true;
 		}
 	}
-	if (changed) {
+	if (catalogChanged) {
 		await writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
 	}
+	changed ||= catalogChanged;
 	return changed;
 }
 
