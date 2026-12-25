@@ -44,7 +44,23 @@ jobs:
 
       - name: Dry-run Changesets release pipeline
         if: runner.os == 'Linux'
-        run: bun run release
+        shell: bash
+        run: |
+          if find .changeset -maxdepth 1 -type f -name '*.md' ! -name 'README.md' | grep -q .; then
+            bun run release
+            bun -e '
+              const root = await Bun.file("package.json").json();
+              const plugin = await Bun.file("plugin.json").json();
+              const marketplace = await Bun.file(".claude-plugin/marketplace.json").json();
+              const mismatches = marketplace.plugins.filter((entry) => entry.version !== root.version);
+              if (plugin.version !== root.version || marketplace.version !== root.version || mismatches.length > 0) {
+                throw new Error("Release metadata versions do not match the root package version");
+              }
+              console.log(`Verified release metadata for ${marketplace.plugins.length} marketplace entries at v${root.version}`);
+            '
+          else
+            echo "No pending changesets; skipping release dry-run."
+          fi
 
       - name: Install Claude Code CLI
         if: runner.os == 'Linux'
