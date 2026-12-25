@@ -114,6 +114,7 @@ describe('syncReleaseVersions()', () => {
 		const plugin = JSON.parse(await readFile(pluginPath, 'utf8'));
 		const marketplace = JSON.parse(await readFile(marketplacePath, 'utf8'));
 		expect(plugin.version).toBe('2.0.0');
+		expect(marketplace.version).toBe('2.0.0');
 		expect(marketplace.plugins[0].version).toBe('2.0.0');
 	});
 
@@ -121,6 +122,7 @@ describe('syncReleaseVersions()', () => {
 		writeFileSync(packagePath, JSON.stringify({ version: '1.4.0' }));
 		writeFileSync(pluginPath, JSON.stringify({ name: 'hr-skills', version: '1.4.0' }));
 		const marketplace = JSON.parse(await readFile(marketplacePath, 'utf8'));
+		marketplace.version = '1.4.0';
 		marketplace.plugins[0].version = '1.4.0';
 		writeFileSync(marketplacePath, JSON.stringify(marketplace));
 		expect(await syncReleaseVersions(packagePath, pluginPath, marketplacePath)).toBe(false);
