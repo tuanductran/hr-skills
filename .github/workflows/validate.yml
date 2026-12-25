@@ -52,9 +52,12 @@ jobs:
               const root = await Bun.file("package.json").json();
               const plugin = await Bun.file("plugin.json").json();
               const marketplace = await Bun.file(".claude-plugin/marketplace.json").json();
-              const skillDirs = (await Array.fromAsync(new Bun.Glob("skills/hr-*").scan())).sort();
+              const { readdir } = await import("node:fs/promises");
+              const skillNames = (await readdir("skills", { withFileTypes: true }))
+                .filter((entry) => entry.isDirectory() && entry.name.startsWith("hr-"))
+                .map((entry) => entry.name)
+                .sort();
               const marketplaceNames = marketplace.plugins.map((entry) => entry.name).sort();
-              const skillNames = skillDirs.map((dir) => dir.split(/[\\/]/).at(-1)).filter(Boolean).sort();
               const mismatches = marketplace.plugins.filter((entry) => entry.version !== root.version);
               const missing = skillNames.filter((name) => !marketplaceNames.includes(name));
               const stale = marketplaceNames.filter((name) => !skillNames.includes(name));
