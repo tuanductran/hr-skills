@@ -61,7 +61,7 @@ describe('syncMarketplace()', () => {
 
 	it('preserves plugin versions during ordinary sync', async () => {
 		const initial = JSON.parse(await readFile(tempMarketplacePath, 'utf8'));
-		initial.plugins = [{ name: 'hr-test-one', version: '1.4.0' }];
+		initial.plugins = [{ name: 'hr-test-one', source: './', description: 'First test description', version: '1.4.0', skills: ['./skills/hr-test-one'] }];
 		writeFileSync(tempMarketplacePath, JSON.stringify(initial, null, 2), 'utf8');
 		await syncMarketplace(metas, tempMarketplacePath);
 		const updated = JSON.parse(await readFile(tempMarketplacePath, 'utf8'));
