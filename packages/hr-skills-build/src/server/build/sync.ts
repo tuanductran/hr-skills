@@ -53,10 +53,37 @@ export async function syncMarketplace(
 }
 
 /**
- * Sync the HR skills project: regenerates `marketplace.json` and the root
- * `SKILL.md` routing table from the skills currently on disk.
+ * Keep root `plugin.json` version in sync with root `package.json`.
  *
- * @returns Resolves once both files have been synced.
+ * @param packagePath - Path to root `package.json`. Defaults to `${ROOT_DIR}/package.json`.
+ * @param pluginPath - Path to root `plugin.json`. Defaults to `${ROOT_DIR}/plugin.json`.
+ * @returns Whether `plugin.json` was updated.
+ */
+export async function syncPluginVersion(
+	packagePath?: string,
+	pluginPath?: string,
+): Promise<boolean> {
+	const pkgPath = packagePath ?? join(ROOT_DIR, 'package.json');
+	const targetPath = pluginPath ?? join(ROOT_DIR, 'plugin.json');
+
+	const pkg = JSON.parse(await readFile(pkgPath, 'utf8')) as { version: string };
+	const raw = await readFile(targetPath, 'utf8');
+	const plugin = JSON.parse(raw) as { version?: string; [key: string]: unknown };
+
+	if (plugin.version === pkg.version) {
+		return false;
+	}
+
+	plugin.version = pkg.version;
+	await writeFile(targetPath, `${JSON.stringify(plugin, null, '\t')}\n`, 'utf8');
+	return true;
+}
+
+/**
+ * Sync the HR skills project: regenerates `marketplace.json`, the root
+ * `SKILL.md` routing table, and the root `plugin.json` version.
+ *
+ * @returns Resolves once all files have been synced.
  */
 export async function sync(): Promise<void> {
 	p.intro('Syncing HR skills project...');
@@ -74,6 +101,11 @@ export async function sync(): Promise<void> {
 
 	if (routerResult.changed) p.log.success('Updated root SKILL.md router');
 	else p.log.info('Root SKILL.md router already in sync');
+
+	const pluginChanged = await syncPluginVersion();
+
+	if (pluginChanged) p.log.success('Updated plugin.json version');
+	else p.log.info('plugin.json version already in sync');
 
 	p.log.success('Sync complete');
 	p.outro('Done');
