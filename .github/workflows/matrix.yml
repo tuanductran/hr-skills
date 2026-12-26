@@ -7,17 +7,22 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: skill-matrix-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   matrix:
     name: Generate Skill Matrix and Registry
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
       - name: Check out code
         uses: actions/checkout@v7
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Bun cache
         uses: actions/cache@v6
@@ -39,10 +44,42 @@ jobs:
       - name: Generate skill registry
         run: bun run registry
 
-      - name: Commit updated skill matrix and registry
+      - name: Create or update generated-artifacts pull request
+        id: cpr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/skill-matrix
+          delete-branch: true
+          add-paths: |
+            docs/engineering/skill-matrix.md
+            registry/skills.json
+          commit-message: "chore(docs): regenerate skill matrix and registry"
+          title: "chore(docs): regenerate skill matrix and registry"
+          body: |
+            ## Summary
+
+            - Regenerate the skill maturity matrix from the current skill sources.
+            - Regenerate the machine-readable skill registry.
+            - Route generated changes through a pull request instead of pushing directly to protected `main`.
+
+            ## Validation
+
+            Required repository checks are dispatched against this PR branch after it is created or updated. The generated files remain derived artifacts; do not edit them manually.
+
+            This PR is maintained by the Skill Matrix workflow.
+
+      - name: Dispatch required checks for generated-artifacts PR
+        if: >-
+          steps.cpr.outputs.pull-request-number != '' &&
+          (steps.cpr.outputs.pull-request-operation == 'created' ||
+           steps.cpr.outputs.pull-request-operation == 'updated' ||
+           github.event_name == 'workflow_dispatch' ||
+           github.run_attempt > 1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BRANCH: ${{ steps.cpr.outputs.pull-request-branch }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/engineering/skill-matrix.md registry/skills.json
-          git diff --cached --quiet || git commit -m "chore(docs): regenerate skill registry and matrix [skip ci]"
-          git push
+          set -euo pipefail
+          for workflow in knip.yml validate.yml typecheck.yml test.yml lint.yml; do
+            gh workflow run "$workflow" --ref "$PR_BRANCH"
+          done
