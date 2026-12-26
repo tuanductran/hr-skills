@@ -73,7 +73,8 @@ jobs:
           steps.cpr.outputs.pull-request-number != '' &&
           (steps.cpr.outputs.pull-request-operation == 'created' ||
            steps.cpr.outputs.pull-request-operation == 'updated' ||
-           github.event_name == 'workflow_dispatch')
+           github.event_name == 'workflow_dispatch' ||
+           github.run_attempt > 1)
         env:
           GH_TOKEN: ${{ github.token }}
           PR_BRANCH: ${{ steps.cpr.outputs.pull-request-branch }}
