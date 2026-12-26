@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+### Patch Changes
+
+- eff8140: Add the Agent Plugins v1.1.0 root manifest and synchronize version metadata across the Claude marketplace distribution.
+
 ## 1.4.0
 
 ### Minor Changes
