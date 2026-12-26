@@ -48,7 +48,6 @@ jobs:
         id: cpr
         uses: peter-evans/create-pull-request@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           branch: automation/skill-matrix
           delete-branch: true
           add-paths: |
@@ -68,10 +67,9 @@ jobs:
             Required repository checks are dispatched against this PR branch after it is created or updated. The generated files remain derived artifacts; do not edit them manually.
 
             This PR is maintained by the Skill Matrix workflow.
-          labels: automation
 
       - name: Dispatch required checks for generated-artifacts PR
-        if: steps.cpr.outputs.pull-request-number != ''
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_BRANCH: ${{ steps.cpr.outputs.pull-request-branch }}
