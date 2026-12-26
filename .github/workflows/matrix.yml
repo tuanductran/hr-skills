@@ -17,7 +17,7 @@ concurrency:
 jobs:
   matrix:
     name: Generate Skill Matrix and Registry
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -69,7 +69,11 @@ jobs:
             This PR is maintained by the Skill Matrix workflow.
 
       - name: Dispatch required checks for generated-artifacts PR
-        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        if: >-
+          steps.cpr.outputs.pull-request-number != '' &&
+          (steps.cpr.outputs.pull-request-operation == 'created' ||
+           steps.cpr.outputs.pull-request-operation == 'updated' ||
+           github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ github.token }}
           PR_BRANCH: ${{ steps.cpr.outputs.pull-request-branch }}
