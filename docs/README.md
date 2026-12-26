@@ -30,7 +30,6 @@ Use this folder as the entry point for repository documentation.
 ### Engineering
 
 - [`engineering/format.md`](engineering/format.md): `SKILL.md` authoring format and skill package structure
-- [`engineering/api.md`](engineering/api.md): public functions and types exported from the workspace packages
 - [`engineering/package-architecture.md`](engineering/package-architecture.md): canonical client/server package boundaries and import rules
 - [`engineering/registry.md`](engineering/registry.md): Skill Registry architecture and schema
 - [`engineering/planner.md`](engineering/planner.md): Skill Planner architecture

@@ -30,16 +30,12 @@
 	"workspaces": {
 		"packages": [
 			".",
-			"apps/*",
-			"packages/*",
-			"playground/*"
+			"packages/*"
 		],
 		"catalog": {
 			"@clack/prompts": "^1.7.0",
 			"@types/bun": "^1.4.1",
-			"discord.js": "^14.27.0",
 			"knip": "^6.34.0",
-			"ts-morph": "^24.0.0",
 			"valibot": "^1.4.2",
 			"tsdown": "^0.22.14",
 			"turbo": "^2.10.12",
@@ -62,9 +58,6 @@
 				"case-police": "^2.2.1",
 				"markdown-link-check": "^3.15.0",
 				"markdownlint-cli": "^0.49.1"
-			},
-			"testing": {
-				"@playwright/test": "^1.63.0"
 			}
 		}
 	},
@@ -73,7 +66,6 @@
 		"build-skills": "turbo run build-skills --filter=hr-skills-build",
 		"dev": "turbo run dev --filter=!hr-skills-monorepo",
 		"test": "turbo run test --filter=!hr-skills-monorepo",
-		"test:e2e": "turbo run test:e2e --filter=hr-skills-web",
 		"typecheck": "turbo run typecheck --filter=!hr-skills-monorepo",
 		"check": "biome check .",
 		"lint": "biome check . --write",
@@ -83,12 +75,10 @@
 		"lint:links": "markdown-link-check -c config.json ./docs ./skills",
 		"knip": "knip",
 		"sync": "turbo run sync --filter=hr-skills-build",
+		"sync:release": "bun --filter hr-skills-ref build && bun packages/hr-skills-build/src/server/build/sync-release.ts",
 		"validate": "turbo run validate --filter=hr-skills-build",
 		"matrix": "turbo run matrix --filter=hr-skills-build",
 		"registry": "turbo run registry --filter=hr-skills",
-		"api-docs": "turbo run api-docs --filter=hr-skills-tsdoc",
-		"api-docs:check": "turbo run api-docs:check --filter=hr-skills-tsdoc",
-		"docs-data": "turbo run docs-data --filter=hr-skills-build",
 		"signals": "turbo run signals --filter=hr-skills",
 		"plan": "turbo run plan --filter=hr-skills --",
 		"discover": "turbo run discover --filter=hr-skills --",
@@ -99,12 +89,13 @@
 		"execute": "turbo run execute --filter=hr-skills --",
 		"evaluate": "turbo run evaluate --filter=hr-skills --",
 		"changeset": "changeset",
-		"release": "changeset version",
+		"release": "changeset version && bun run sync && bun run sync:release",
 		"prepare": "lefthook install",
 		"preinstall": "bunx only-allow bun",
 		"commitlint": "commitlint --edit",
 		"skill-review": "turbo run skill-review --filter=hr-skills --",
-		"audit:imports": "bun scripts/audit-import-graph.ts"
+		"audit:imports": "bun scripts/audit-import-graph.ts",
+		"verify:release": "bun scripts/verify-release-metadata.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:biome",

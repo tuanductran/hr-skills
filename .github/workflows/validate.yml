@@ -41,3 +41,26 @@ jobs:
 
       - name: Run skill validation
         run: bun run validate
+
+      - name: Dry-run Changesets release pipeline
+        if: runner.os == 'Linux'
+        run: |
+          if find .changeset -maxdepth 1 -type f -name '*.md' ! -name 'README.md' | grep -q .; then
+            bun run release
+            bun run verify:release
+          else
+            echo "No pending changesets; skipping release dry-run."
+          fi
+
+      - name: Install Claude Code CLI
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Validate Claude marketplace and skills
+        if: runner.os == 'Linux'
+        run: |
+          claude plugin validate . --strict
+          claude plugin validate skills --strict

@@ -132,12 +132,10 @@ Together, these components provide reusable, version-controlled building blocks 
 
 ```text
 hr-skills/
-├── apps/                         # Web documentation and Discord bot
-├── packages/                    # CLI, libraries, build tooling, and API docs
+├── packages/                    # CLI, reference library, and build tooling
 ├── skills/                      # Source HR skills
 ├── docs/                        # Engineering, product, operations, and integration docs
 ├── examples/                    # End-to-end and planner/runtime examples
-├── playground/                  # Experimental integration apps
 ├── registry/                    # Generated registry artifacts
 ├── .agents/                     # Repository maintenance skills
 ├── .claude/                     # Claude Code commands, prompts, rules, and hooks
@@ -185,7 +183,6 @@ For additional scripts, see [`package.json`](package.json).
 | `hr-skills`       | Publishable `npx hr-skills` / `bunx hr-skills` command-line package       |
 | `hr-skills-build` | Validation, matrix generation, metadata synchronization, and runtime tooling |
 | `hr-skills-ref`   | TypeScript library with explicit client and Bun/Node server surfaces     |
-| `hr-skills-tsdoc` | TSDoc-compatible API documentation generator for all public packages    |
 
 ## Contributing
 

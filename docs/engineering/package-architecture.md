@@ -13,7 +13,6 @@ This document defines the public package boundaries for the HR Skills monorepo. 
 | `hr-skills-ref/server` | Server-side skill loading and validation | Filesystem-backed loaders, prompts, validators, and the server-compatible root APIs. |
 | `hr-skills-ref` | Server-compatible backward-compatible root surface | Alias for the server surface. New application code must prefer `/server`. |
 | `hr-skills` | CLI executable and local scripts | Process entrypoints, filesystem writes, argument parsing, and command orchestration. It is never a browser dependency. |
-| `hr-skills-tsdoc` | Documentation generation tooling | Build-time TSDoc extraction. It is not a browser or application-runtime dependency. |
 
 ## Import rules
 
@@ -40,7 +39,7 @@ import type { DocumentationData } from 'hr-skills-build/client';
 import { buildRegistry, buildDocumentationData } from 'hr-skills-build/server';
 ```
 
-The generated API reference is maintained by `hr-skills-tsdoc`. When public surfaces change, run `bun run api-docs` and verify with `bun run api-docs:check`.
+When public surfaces change, run the package build and scan client artifacts for Node-only imports before committing.
 
 The versioned service contract is documented in
 [`platform-integration.md`](platform-integration.md). It defines the future

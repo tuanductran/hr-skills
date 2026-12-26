@@ -21,6 +21,7 @@ const MarketplacePluginSchema = v.strictObject({
 	name: NonEmptyString,
 	source: v.literal('./'),
 	description: NonEmptyString,
+	version: v.optional(NonEmptyString),
 	skills: v.array(v.pipe(NonEmptyString, v.startsWith('./skills/'))),
 });
 
@@ -30,6 +31,7 @@ const MarketplacePluginSchema = v.strictObject({
 export const MarketplaceJsonSchema = v.strictObject({
 	$schema: v.literal('https://json.schemastore.org/claude-code-marketplace.json'),
 	name: NonEmptyString,
+	version: v.optional(NonEmptyString),
 	description: NonEmptyString,
 	owner: MarketplaceOwnerSchema,
 	plugins: v.array(MarketplacePluginSchema),

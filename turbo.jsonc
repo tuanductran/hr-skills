@@ -23,10 +23,6 @@
 		"test": {
 			"dependsOn": ["^build"]
 		},
-		"test:e2e": {
-			"cache": false,
-			"dependsOn": ["^build"]
-		},
 		"validate": {
 			"dependsOn": ["^build"]
 		},
@@ -71,21 +67,6 @@
 			"cache": false,
 			"outputs": ["eval-report.json"],
 			"dependsOn": ["^build"]
-		},
-		"docs-data": {
-			"cache": false,
-			"dependsOn": ["^build"],
-			"outputs": ["apps/web/data/skills.json"]
-		},
-		"api-docs": {
-			"cache": false,
-			"dependsOn": ["^build"],
-			"outputs": ["docs/engineering/api.md"]
-		},
-		"api-docs:check": {
-			"cache": false,
-			"dependsOn": ["^build"],
-			"outputs": ["docs/engineering/api.md"]
 		}
 	}
 }

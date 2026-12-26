@@ -50,6 +50,9 @@ jobs:
       - name: Validate skills
         run: bun run validate
 
+      - name: Verify release metadata and tag
+        run: bun run verify:release
+
       - name: Build distribution artifacts
         run: bun run build-skills
 

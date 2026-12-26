@@ -1,14 +1,8 @@
 ---
 paths:
-  - apps/**/*.ts
-  - apps/**/*.tsx
   - packages/**/*.ts
   - packages/**/*.tsx
-  - playground/**/*.ts
-  - playground/**/*.tsx
-  - apps/**/package.json
   - packages/**/package.json
-  - playground/**/package.json
   - docs/engineering/package-architecture.md
   - AGENTS.md
   - .claude/rules/package-architecture.md
@@ -23,7 +17,7 @@ Next.js Server Components, route handlers, build scripts, validation tooling, an
 Keep client and server source graphs independent: neither surface may import from
 or re-export the other. If both surfaces need the same behavior, maintain a
 surface-local implementation or type definition. When a public surface changes,
-run the package build and `bun run api-docs:check`; scan client artifacts for
+run the package build; scan client artifacts for
 Node-only imports before committing.
 
 The canonical architecture reference is [`docs/engineering/package-architecture.md`](../../docs/engineering/package-architecture.md). Do not duplicate exploratory research notes in this rule.

@@ -70,7 +70,7 @@ A typical file looks like:
 
 ```markdown
 ---
-"hr-skills": patch
+"hr-skills-monorepo": patch
 ---
 
 Added support for validating duplicate skill names during repository validation.
@@ -78,7 +78,7 @@ Added support for validating duplicate skill names during repository validation.
 
 Do not modify the YAML frontmatter format.
 
-Use the exact package name defined by the repository.
+Use the exact package name defined by the repository. The root product/distribution package is `hr-skills-monorepo`; use it when a change alters shipped HR Skills content or distribution artifacts, including generated `dist/hr-skills.zip` and `dist/hr-skills.skill` outputs, and for Claude distribution metadata. Use `hr-skills` for CLI package changes and `hr-skills-ref` for reference-library API changes. Use `hr-skills-build` for tooling-only changes that do not change shipped artifacts. `hr-skills-build` is private and is versioned without creating a tag when it is explicitly selected, or when Changesets includes it as a dependent package in the same release plan.
 
 ---
 
