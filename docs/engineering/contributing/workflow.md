@@ -17,7 +17,7 @@ caching. This section documents each command's effect, not just its name.
 
 **Requirements — [Existing]:**
 
-- [Bun](https://bun.sh/) ≥ 1.3.9 (the repository pins `bun@1.3.14` as `packageManager` in
+- [Bun](https://bun.sh/) ≥ 1.3.9 (the repository pins `bun@1.5.0` as `packageManager` in
   `package.json`)
 - Node.js is **not** required — Bun handles install, run, and workspace resolution
 - Git
