@@ -88,7 +88,7 @@
 		"execute": "turbo run execute --filter=hr-skills --",
 		"evaluate": "turbo run evaluate --filter=hr-skills --",
 		"changeset": "changeset",
-		"release": "changeset version && bun run sync",
+		"release": "changeset version && bun packages/hr-skills-build/src/server/build/sync.ts --version-only",
 		"prepare": "lefthook install",
 		"preinstall": "bunx only-allow bun",
 		"commitlint": "commitlint --edit",

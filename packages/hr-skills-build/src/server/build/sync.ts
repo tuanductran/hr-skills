@@ -80,10 +80,11 @@ export async function syncPluginVersion(
 }
 
 /**
- * Sync the HR skills project: regenerates `marketplace.json`, the root
- * `SKILL.md` routing table, and the root `plugin.json` version.
+ * Sync the HR skills project: regenerates `marketplace.json` and the root
+ * `SKILL.md` routing table from the skills currently on disk.
+ * Does not touch `plugin.json` version — versions only update via changesets (`bun run release`).
  *
- * @returns Resolves once all files have been synced.
+ * @returns Resolves once both files have been synced.
  */
 export async function sync(): Promise<void> {
 	p.intro('Syncing HR skills project...');
@@ -102,13 +103,19 @@ export async function sync(): Promise<void> {
 	if (routerResult.changed) p.log.success('Updated root SKILL.md router');
 	else p.log.info('Root SKILL.md router already in sync');
 
-	const pluginChanged = await syncPluginVersion();
-
-	if (pluginChanged) p.log.success('Updated plugin.json version');
-	else p.log.info('plugin.json version already in sync');
-
 	p.log.success('Sync complete');
 	p.outro('Done');
 }
 
-if (import.meta.main) await sync();
+if (import.meta.main) {
+	if (process.argv.includes('--version-only')) {
+		const changed = await syncPluginVersion();
+		console.log(
+			changed
+				? 'Updated plugin.json version'
+				: 'plugin.json version already in sync',
+		);
+	} else {
+		await sync();
+	}
+}
